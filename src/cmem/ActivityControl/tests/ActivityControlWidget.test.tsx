@@ -7,6 +7,19 @@ import { IconButton, Tag, TagList } from "../../../index";
 import { ActivityControlWidget, ActivityControlWidgetAction } from "../ActivityControlWidget";
 
 describe("ActivityControlWidget", () => {
+    it("names icon actions without relying on tooltip text and exposes pressed state", () => {
+        const action = {
+            action: jest.fn(),
+            icon: "item-reload" as const,
+            "aria-label": "Filter results",
+            "aria-pressed": true,
+            tooltip: "Shows only matching results",
+        };
+        render(<ActivityControlWidget activityActions={[action]} />);
+
+        expect(screen.getByRole("button", { name: "Filter results", pressed: true })).toBeInTheDocument();
+    });
+
     it("Renders basic widget with actions and handles clicks", () => {
         const mockAction1 = jest.fn();
         const mockAction2 = jest.fn();
