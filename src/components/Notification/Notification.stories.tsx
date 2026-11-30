@@ -5,7 +5,7 @@ import { fn } from "storybook/test";
 
 import { helpersArgTypes } from "../../../.storybook/helpers";
 import { Markdown } from "../../cmem";
-import { Button, HtmlContentBlock, Link, Notification, Spacing } from "../../components";
+import { Button, HtmlContentBlock, Notification, Spacing } from "../../components";
 
 export default {
     title: "Components/Notification",
@@ -78,40 +78,20 @@ ExampleWithActions.args = {
 
 const reviewChanges = fn((event: React.MouseEvent) => event.preventDefault()).mockName("Review changes");
 
+/**
+ * In a narrow container, a button beside the warning could takes up much of the space for the message.
+ * Put the action on its own line below the message so the warning can use the full width next to the icon.
+ */
 export const ActionsInNarrowContainers: StoryFn<typeof Notification> = () => {
-    const message = "Changes made by an agent awaiting your review: 1";
     const previewStyle = { width: "16rem", maxWidth: "100%" };
 
     return (
-        <>
-            <p>
-                In a narrow card, a button beside the warning takes up much of the space for the message. Put the review
-                link on its own line below the message so the warning can use the full width next to the icon.
-            </p>
-            <Spacing size="small" />
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem" }}>
-                <div style={previewStyle}>
-                    <h3>Button beside the message</h3>
-                    <Spacing size="tiny" />
-                    <Notification
-                        intent="warning"
-                        flexWidth
-                        message={message}
-                        actions={<Button href="#review-changes" onClick={reviewChanges} text="Review changes" />}
-                    />
-                </div>
-                <div style={previewStyle}>
-                    <h3>Link below the message</h3>
-                    <Spacing size="tiny" />
-                    <Notification intent="warning" flexWidth>
-                        <div>{message}</div>
-                        <Link href="#review-changes" onClick={reviewChanges}>
-                            Review changes
-                        </Link>
-                    </Notification>
-                </div>
-            </div>
-        </>
+        <div style={previewStyle}>
+            <Notification intent="warning" flexWidth>
+                <LoremIpsum p={1} avgSentencesPerParagraph={2} random={false} />
+                <Button href="#review-changes" onClick={reviewChanges} text="Review changes" />
+            </Notification>
+        </div>
     );
 };
 ActionsInNarrowContainers.parameters = { controls: { disable: true } };
