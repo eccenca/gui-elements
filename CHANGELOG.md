@@ -77,6 +77,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
     - preserve the editor height when disabled
     - apply callback, extension, and appearance changes in place, including `multiline` changes in `<ExtendedCodeEditor />`
     - preserve intent and disabled styling across focus and theme changes
+- `<Markdown />`
+    - rehype plugins are no longer accumulated in a module-level list on every render
 
 ## [26.2.1] - 2026-11-02
 
