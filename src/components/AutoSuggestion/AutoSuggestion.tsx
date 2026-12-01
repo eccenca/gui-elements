@@ -126,7 +126,9 @@ export interface CodeAutocompleteFieldProps {
     /** Optional ID to attach to the outer element
      */
     id?: string;
-    /** If the <Tab> key should be used for auto-completing items. Else it will have its default behavior.
+    /**
+     * Enables Tab completion and editor indentation.
+     * @deprecated Use Enter to accept suggestions. Omit this prop to use Tab for focus navigation.
      */
     useTabForCompletions?: boolean;
     /** An additional element that is put to the left side of the input field */
