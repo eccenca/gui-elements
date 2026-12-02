@@ -48,8 +48,9 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 ### Fixed
 
 - `<CodeEditor />` keeps dialogs open when Escape releases Tab for keyboard navigation. The navigation hint is shown only when the editor captures Tab.
-- `<CodeAutocompleteField />` keeps the surrounding dialog open when Escape dismisses suggestions.
-
+- `<CodeAutocompleteField />`
+    - keeps the surrounding dialog open when Escape dismisses suggestions.
+    - keeps validation errors in sync during editing and autocomplete, and avoids spurious `onChange` calls for equivalent line endings during multiline reinitialization
 - Fix misused menu roles in selection popups and overlays
 - `<MultiSuggestField />`
     - improve keyboard navigation, tag removal and focus handling
@@ -77,6 +78,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
     - preserve the editor height when disabled
     - apply callback, extension, and appearance changes in place, including `multiline` changes in `<ExtendedCodeEditor />`
     - preserve intent and disabled styling across focus and theme changes
+- `<Depiction />`
+    - inline SVG images with `resizing="contain"` get `preserveAspectRatio="xMidYMid meet"` instead of an empty attribute
 - `<Markdown />`
     - rehype plugins are no longer accumulated in a module-level list on every render
 
