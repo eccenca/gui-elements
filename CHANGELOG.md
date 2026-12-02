@@ -45,6 +45,10 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - `<SuggestField />` passes `isCurrent` to `onSearch` and `loadMoreResults`. After awaiting a response, update caller-owned state only if `isCurrent()` returns `true`.
     - This is technically a breaking change, but it is released as a minor version because only edge cases are affected: callbacks that use a second parameter of their own (it now receives `isCurrent`), and code that calls `onSearch` or `loadMoreResults` of `SuggestFieldProps` directly (it must now pass `isCurrent`). Callbacks that only use the search value need no change.
 
+### Deprecated
+
+- `<CodeAutocompleteField />` deprecates `useTabForCompletions`. Use Enter to accept suggestions and Tab to move focus.
+
 ### Fixed
 
 - `<CodeEditor />` keeps dialogs open when Escape releases Tab for keyboard navigation. The navigation hint is shown only when the editor captures Tab.
