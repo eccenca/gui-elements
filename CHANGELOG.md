@@ -37,6 +37,11 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
     - accepts all attributes of the `li` element, e.g. `role` and `aria-hidden`
 - `<ContextMenu />`
     - `role` property: `menu` (default) or `listbox`, forwarded to the included `<Menu />` and used for `aria-haspopup` of the toggler
+        - it always defines `aria-haspopup`, a `popupKind` given via `contextOverlayProps` is ignored
+- `<ContextOverlay />`
+    - `popupKind` property: sets `aria-haspopup` of the target element, it should match the role of the overlay content, e.g. `PopupKind.MENU` or `PopupKind.LISTBOX`
+    - the target element gets `aria-haspopup="false"` by default, before it was always `aria-haspopup="menu"` (Blueprint default), set `popupKind` explicitly if the overlay displays a menu
+    - an `aria-haspopup` set directly on the target element is kept and takes precedence over `popupKind`
 - `<MultiSuggestField />`
     - keyboard interaction follows the [WAI-ARIA combobox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/#keyboardinteraction): `Tab` and `Shift+Tab` only move the focus, they do not select the active option or create a new item from the query anymore, use `Enter` for it
 - `<Select />`
