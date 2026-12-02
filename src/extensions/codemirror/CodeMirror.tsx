@@ -149,6 +149,9 @@ export interface CodeEditorProps
     shouldHighlightActiveLine?: boolean;
     /**
      * Additional extensions to customize the editor. Changes are applied to the mounted editor.
+     * Pass a stable array, e.g. memoized via `useMemo` or defined outside of the component.
+     * A new array or new extension instances, e.g. created inline on each render, reconfigure the editor on every render.
+     * State fields or view plugins that are defined inline lose their state then.
      */
     additionalExtensions?: Extension[];
     /**
