@@ -26,6 +26,64 @@ export interface MultiSuggestFieldSelectionProps<T> {
     createdItems: Partial<T>[];
 }
 
+/**
+ * Texts of `MultiSuggestField` that are displayed or announced to screen readers.
+ * Use them to localize the component, all texts have an English default.
+ */
+export interface MultiSuggestFieldTexts {
+    /**
+     * Text of the option that is displayed when filtering items returns zero results.
+     * Default: "No results."
+     */
+    noResults?: string;
+    /**
+     * Text of the option to create a new item from the current query.
+     * Default: `Add new item '${query}'`
+     */
+    createNewItem?: (query: string) => string;
+    /**
+     * Title and accessible name of the button to clear all selected items.
+     * Default: "Clear all selected items"
+     */
+    clearSelection?: string;
+    /**
+     * Title and accessible name of the button to open the options list.
+     * Default: "Show options"
+     */
+    showOptions?: string;
+    /**
+     * Accessible name of the remove button of a selected item tag.
+     * Default: `Removing tag '${label}'`
+     */
+    removeTag?: (label: string) => string;
+    /**
+     * Screen reader announcement after an item was selected.
+     * Default: `Selected ${label}`
+     */
+    itemSelected?: (label: string) => string;
+    /**
+     * Screen reader announcement after an item was removed from the selection.
+     * Default: `Removed ${label}`
+     */
+    itemRemoved?: (label: string) => string;
+    /**
+     * Screen reader announcement after all selected items were cleared.
+     * Default: "Selection cleared"
+     */
+    selectionCleared?: string;
+}
+
+const defaultMultiSuggestFieldTexts: Required<MultiSuggestFieldTexts> = {
+    noResults: "No results.",
+    createNewItem: (query) => `Add new item '${query}'`,
+    clearSelection: "Clear all selected items",
+    showOptions: "Show options",
+    removeTag: (label) => `Removing tag '${label}'`,
+    itemSelected: (label) => `Selected ${label}`,
+    itemRemoved: (label) => `Removed ${label}`,
+    selectionCleared: "Selection cleared",
+};
+
 export interface MultiSuggestFieldCommonProps<T>
     extends
         TestableComponent,
@@ -73,13 +131,23 @@ export interface MultiSuggestFieldCommonProps<T>
      */
     fullWidth?: boolean;
     /**
+     * Texts that are displayed or announced to screen readers, e.g. to localize them.
+     * Each text that is not given falls back to its English default.
+     */
+    texts?: MultiSuggestFieldTexts;
+    /**
      * text content to render when filtering items returns zero results.
      * If omitted, "No results." will be rendered in this case.
+     *
+     * @deprecated (v27) use `texts.noResults` instead.
      */
     noResultText?: string;
     /**
-     * text content to render when a new item non-existing in filtered items is about to be created .
-     * If omitted, "No results." will be rendered in this case.
+     * text content to render when a new item non-existing in filtered items is about to be created.
+     * It is rendered in front of the quoted query.
+     * If omitted, "Add new item" will be rendered in this case.
+     *
+     * @deprecated (v27) use `texts.createNewItem` instead.
      */
     newItemCreationText?: string;
     /**
@@ -180,8 +248,9 @@ export function MultiSuggestField<T>({
     inputProps,
     runOnQueryChange,
     fullWidth = true,
-    noResultText = "No results.",
-    newItemCreationText = "Add new item",
+    texts,
+    noResultText,
+    newItemCreationText,
     newItemPostfix = " (new item)",
     disabled,
     createNewItemFromQuery,
@@ -198,6 +267,15 @@ export function MultiSuggestField<T>({
     intent,
     ...otherMultiSelectProps
 }: MultiSuggestFieldProps<T>) {
+    const uiTexts: Required<MultiSuggestFieldTexts> = {
+        ...defaultMultiSuggestFieldTexts,
+        ...(noResultText !== undefined ? { noResults: noResultText } : {}),
+        ...(newItemCreationText !== undefined
+            ? { createNewItem: (query: string) => `${newItemCreationText} '${query}'` }
+            : {}),
+        ...Object.fromEntries(Object.entries(texts ?? {}).filter(([, value]) => value !== undefined)),
+    };
+
     type SelectionChange = { type: "selected"; item: T } | { type: "removed"; item: T } | { type: "none" };
 
     // Options created by a user
@@ -329,7 +407,7 @@ export function MultiSuggestField<T>({
     const removeItemSelection = (matcher: string) => {
         const removedItem = selectedItems.find((item) => itemId(item) === matcher);
         if (removedItem) {
-            setSelectionAnnouncement(`Removed ${itemLabel(removedItem)}`);
+            setSelectionAnnouncement(uiTexts.itemRemoved(itemLabel(removedItem)));
         }
         setSelectedItems((items) => {
             const removedItem = items.find((item) => itemId(item) === matcher);
@@ -385,7 +463,7 @@ export function MultiSuggestField<T>({
         if (itemHasBeenSelectedAlready(itemId(item))) {
             removeItemSelection(itemId(item));
         } else {
-            setSelectionAnnouncement(`Selected ${itemLabel(item)}`);
+            setSelectionAnnouncement(uiTexts.itemSelected(itemLabel(item)));
             selectionChange.current = { type: "selected", item };
             setSelectedItems((items) => [...items, item]);
         }
@@ -463,7 +541,7 @@ export function MultiSuggestField<T>({
      */
     const handleClear = () => {
         resetQuery();
-        setSelectionAnnouncement("Selection cleared");
+        setSelectionAnnouncement(uiTexts.selectionCleared);
 
         selectionChange.current = { type: "none" };
         setSelectedItems([]);
@@ -477,7 +555,7 @@ export function MultiSuggestField<T>({
     const removeTagFromSelectionViaIndex = (_label: React.ReactNode, index: number) => {
         const removedItem = selectedItems[index];
         if (removedItem) {
-            setSelectionAnnouncement(`Removed ${itemLabel(removedItem)}`);
+            setSelectionAnnouncement(uiTexts.itemRemoved(itemLabel(removedItem)));
         }
         setSelectedItems((items) => {
             const removedItem = items[index];
@@ -506,7 +584,7 @@ export function MultiSuggestField<T>({
                 key={label}
                 onClick={handleClick}
                 shouldDismissPopover={false}
-                text={<OverflowText>{`${newItemCreationText} '${label}'`}</OverflowText>}
+                text={<OverflowText>{uiTexts.createNewItem(label)}</OverflowText>}
             />
         );
     };
@@ -606,7 +684,7 @@ export function MultiSuggestField<T>({
                 // Blueprint hardcodes the same accessible name for every tag's remove button.
                 const removeButton = element?.querySelector<HTMLButtonElement>(`.${BlueprintClasses.TAG_REMOVE}`);
                 if (removeButton && selectedItems[index]) {
-                    removeButton.setAttribute("aria-label", `Removing tag '${itemLabel(selectedItems[index])}'`);
+                    removeButton.setAttribute("aria-label", uiTexts.removeTag(itemLabel(selectedItems[index])));
                 }
             }),
         };
@@ -618,8 +696,8 @@ export function MultiSuggestField<T>({
             <IconButton
                 disabled={disabled}
                 name="operation-clear"
-                text="Clear all selected items"
-                aria-label="Clear all selected items"
+                text={uiTexts.clearSelection}
+                aria-label={uiTexts.clearSelection}
                 tooltipAsTitle
                 data-test-id={dataTestId ? dataTestId + "_clearance" : undefined}
                 data-testid={dataTestid ? dataTestid + "_clearance" : undefined}
@@ -646,7 +724,7 @@ export function MultiSuggestField<T>({
             onItemSelect={onItemSelect}
             itemsEqual={(a: T, b: T) => itemId(a) === itemId(b)}
             selectedItems={selectedItems}
-            noResults={<MenuItem roleStructure="listoption" disabled={true} text={noResultText} />}
+            noResults={<MenuItem roleStructure="listoption" disabled={true} text={uiTexts.noResults} />}
             tagRenderer={(item) => itemLabel(item)}
             fill={fullWidth}
             createNewItemFromQuery={createNewItemFromQuery}
@@ -681,8 +759,8 @@ export function MultiSuggestField<T>({
                             <IconButton
                                 disabled={disabled}
                                 name={"toggler-caretdown"}
-                                text="Show options"
-                                aria-label="Show options"
+                                text={uiTexts.showOptions}
+                                aria-label={uiTexts.showOptions}
                                 tooltipAsTitle
                                 data-test-id={dataTestId ? dataTestId + "_toggler" : undefined}
                                 data-testid={dataTestid ? dataTestid + "_toggler" : undefined}

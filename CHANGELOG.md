@@ -14,6 +14,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - `<SimpleDialog />`
     - `fullScreenTogglerTexts` property: sets the texts of the full screen toggler for the `maximize` and `minimize` state, used as `title` and accessible name of the button
 - `<SuggestField />` accepts `searchContextKey` to refresh suggestions when the search context changes.
+- `<MultiSuggestField />`
+    - `texts` property: sets localized texts for the no results option, the option to create a new item, the clear and options buttons, the remove buttons of the tags, and the screen reader announcements of selection changes
 
 ### Changed
 
@@ -49,6 +51,12 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
     - If not filterable, the focusable combobox renders its default target without a button, and hides focusable elements of custom `children` from the Tab order and screen readers.
 - `<SuggestField />` passes `isCurrent` to `onSearch` and `loadMoreResults`. After awaiting a response, update caller-owned state only if `isCurrent()` returns `true`.
     - This is technically a breaking change, but it is released as a minor version because only edge cases are affected: callbacks that use a second parameter of their own (it now receives `isCurrent`), and code that calls `onSearch` or `loadMoreResults` of `SuggestFieldProps` directly (it must now pass `isCurrent`). Callbacks that only use the search value need no change.
+
+### Deprecated
+
+- `<MultiSuggestField />`
+    - `noResultText` property: use `texts.noResults` instead
+    - `newItemCreationText` property: use `texts.createNewItem` instead, it gets the query and returns the whole option text
 
 ### Fixed
 
