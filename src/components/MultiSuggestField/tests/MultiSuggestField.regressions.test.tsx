@@ -392,6 +392,29 @@ describe("MultiSuggestField regressions", () => {
             expect(await screen.findByRole("option", { name: "Create ok-new" })).toBeInTheDocument();
         });
 
+        it.each(["Enter", "click"])(
+            "validates and creates the trimmed query that is displayed in the create option (%s)",
+            async (method) => {
+                const { onSelection, createNewItemFromQuery, user, input } = renderField();
+                await user.click(input);
+                await user.type(input, "  ok-new  ");
+                await advanceTime(0);
+                const createOption = await screen.findByRole("option", { name: "Add new item 'ok-new'" });
+                if (method === "Enter") {
+                    await user.keyboard("{Enter}");
+                } else {
+                    // the click handler is set on the inner element that fills the option
+                    await user.click(createOption.querySelector("a") ?? createOption);
+                }
+                await advanceTime(0);
+                expect(createNewItemFromQuery).toHaveBeenLastCalledWith("ok-new");
+                expect(screen.getByRole("button", { name: "Removing tag 'ok-new'" })).toBeInTheDocument();
+                expect(onSelection).toHaveBeenCalledWith(
+                    expect.objectContaining({ newlySelected: { id: "ok-new", label: "ok-new" } }),
+                );
+            },
+        );
+
         it("creates an item for a valid query with Enter", async () => {
             const { onSelection, user, input } = renderField();
             await user.click(input);

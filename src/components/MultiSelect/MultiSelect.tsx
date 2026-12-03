@@ -579,10 +579,15 @@ export function MultiSuggestField<T>({
     /**
      * Blueprint creates a new item on `Enter` without checking `isValidNewOption`,
      * it skips the creation if no item is returned.
+     * It passes the trimmed query on click but the raw query on `Enter`,
+     * so the query is trimmed here to validate and create the same text that is displayed in the create option.
      */
     const createValidNewItemFromQuery = createNewItemFromQuery
         ? (query: string): T => {
-              return (isValidNewOption && !isValidNewOption(query) ? undefined : createNewItemFromQuery(query)) as T;
+              const trimmedQuery = query.trim();
+              return (
+                  isValidNewOption && !isValidNewOption(trimmedQuery) ? undefined : createNewItemFromQuery(trimmedQuery)
+              ) as T;
           }
         : undefined;
 
