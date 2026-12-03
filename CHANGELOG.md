@@ -14,6 +14,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - `<SimpleDialog />`
     - `fullScreenTogglerTexts` property: sets the texts of the full screen toggler for the `maximize` and `minimize` state, used as `title` and accessible name of the button
 - `<SuggestField />` accepts `searchContextKey` to refresh suggestions when the search context changes.
+- `<ActivityControlWidget />` forwards action `aria-label` and `aria-pressed` to its buttons.
+- `<SearchField />` accepts `clearButtonAriaLabel` to name the clear button.
 
 ### Changed
 
@@ -47,6 +49,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ### Fixed
 
+- `<IconButton />` uses `text` as its default accessible name. Explicit ARIA labels take precedence.
 - `<CodeEditor />` keeps dialogs open when Escape releases Tab for keyboard navigation. The navigation hint is shown only when the editor captures Tab.
 - `<CodeAutocompleteField />`
     - keeps the surrounding dialog open when Escape dismisses suggestions.

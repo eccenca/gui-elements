@@ -21,6 +21,8 @@ export interface SearchFieldProps extends TestableComponent, Omit<TextFieldProps
      * Tooltip to show for the clear button.
      */
     onClearanceText?: string;
+    /** Accessible name for the clear button. */
+    clearButtonAriaLabel?: string;
 }
 
 /**
@@ -31,6 +33,7 @@ export const SearchField = ({
     emptySearchInputMessage = "Enter search term",
     onClearanceHandler,
     onClearanceText = "Clear current search term",
+    clearButtonAriaLabel,
     onChange,
     leftIcon = <Icon name="operation-search" />,
     rightElement,
@@ -44,6 +47,7 @@ export const SearchField = ({
                 data-test-id={otherProps["data-test-id"] && `${otherProps["data-test-id"]}-clear-btn`}
                 name="operation-clear"
                 text={onClearanceText}
+                aria-label={clearButtonAriaLabel}
                 onClick={() => {
                     setValue("");
                     onClearanceHandler();
