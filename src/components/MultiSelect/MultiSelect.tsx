@@ -586,6 +586,15 @@ export function MultiSuggestField<T>({
           }
         : undefined;
 
+    /**
+     * Blueprint offers the create option for keyboard navigation as long as item creation is configured,
+     * even if no option is rendered for the query. So creation is only configured for valid queries,
+     * then the displayed options, the keyboard navigation and `Enter` are consistent.
+     */
+    const currentQuery = (requestState.current.query ?? "").trim();
+    const canCreateFromCurrentQuery =
+        !!createNewItemFromQuery && (!isValidNewOption || currentQuery === "" || isValidNewOption(currentQuery));
+
     const newItemRenderer = (label: string, active: boolean, handleClick: React.MouseEventHandler<HTMLElement>) => {
         if (!createNewItemFromQuery || (isValidNewOption && !isValidNewOption(label))) return undefined;
         return (
@@ -740,7 +749,7 @@ export function MultiSuggestField<T>({
             noResults={<MenuItem roleStructure="listoption" disabled={true} text={uiTexts.noResults} />}
             tagRenderer={(item) => itemLabel(item)}
             fill={fullWidth}
-            createNewItemFromQuery={createValidNewItemFromQuery}
+            createNewItemFromQuery={canCreateFromCurrentQuery ? createValidNewItemFromQuery : undefined}
             disabled={disabled}
             tagInputProps={{
                 inputProps: {
@@ -822,7 +831,7 @@ export function MultiSuggestField<T>({
                 },
             }}
             itemRenderer={renderOption}
-            createNewItemRenderer={renderCreateOption}
+            createNewItemRenderer={canCreateFromCurrentQuery ? renderCreateOption : undefined}
             onActiveItemChange={(activeItem, isCreateNewItem) => {
                 const optionId = isCreateNewItem
                     ? createdOptionId

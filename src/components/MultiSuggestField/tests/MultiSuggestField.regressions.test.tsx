@@ -331,6 +331,67 @@ describe("MultiSuggestField regressions", () => {
             expect(input).toHaveValue("invalid");
         });
 
+        it.each([
+            { query: "abc", description: "exact match" },
+            { query: "ab", description: "partial match" },
+        ])("keeps keyboard navigation on rendered options for a rejected query ($description)", async ({ query }) => {
+            const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+            render(
+                <MultiSuggestField<Option>
+                    items={[
+                        { id: "abc", label: "abc" },
+                        { id: "abcd", label: "abcd" },
+                    ]}
+                    itemId={itemId}
+                    itemLabel={itemLabel}
+                    createNewItemFromQuery={createItem}
+                    isValidNewOption={() => false}
+                />,
+            );
+            const input = screen.getByRole("combobox");
+            await user.click(input);
+            await user.type(input, query);
+            await advanceTime(0);
+            expect(screen.getAllByRole("option")).toHaveLength(2);
+
+            for (let step = 0; step < 4; step++) {
+                await user.keyboard("{ArrowDown}");
+                const activeId = input.getAttribute("aria-activedescendant");
+                expect(activeId).toBeTruthy();
+                expect(document.getElementById(activeId!)).toHaveAttribute("role", "option");
+            }
+        });
+
+        it("does not render a custom create option for a rejected query", async () => {
+            const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+            const createNewItemRenderer = jest.fn((query: string, active: boolean, handleClick) => (
+                <MenuItem key={query} text={`Create ${query}`} active={active} onClick={handleClick} />
+            ));
+            render(
+                <MultiSuggestField<Option>
+                    items={[]}
+                    itemId={itemId}
+                    itemLabel={itemLabel}
+                    createNewItemFromQuery={createItem}
+                    createNewItemRenderer={createNewItemRenderer}
+                    isValidNewOption={(query) => query.startsWith("ok")}
+                    noResultText="Nothing found"
+                />,
+            );
+            const input = screen.getByRole("combobox");
+            await user.click(input);
+            await user.type(input, "invalid");
+            await advanceTime(0);
+            expect(screen.queryByRole("option", { name: "Create invalid" })).not.toBeInTheDocument();
+            expect(createNewItemRenderer).not.toHaveBeenCalledWith("invalid", expect.anything(), expect.anything());
+            expect(screen.getByText("Nothing found")).toBeInTheDocument();
+
+            await user.clear(input);
+            await user.type(input, "ok-new");
+            await advanceTime(0);
+            expect(await screen.findByRole("option", { name: "Create ok-new" })).toBeInTheDocument();
+        });
+
         it("creates an item for a valid query with Enter", async () => {
             const { onSelection, user, input } = renderField();
             await user.click(input);
