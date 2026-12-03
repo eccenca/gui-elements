@@ -14,6 +14,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - `<SimpleDialog />`
     - `fullScreenTogglerTexts` property: sets the texts of the full screen toggler for the `maximize` and `minimize` state, used as `title` and accessible name of the button
 - `<SuggestField />` accepts `searchContextKey` to refresh suggestions when the search context changes.
+- `<ContextMenu />`
+    - `menuProps` property: forwards properties to the included `<Menu />`, e.g. additional `aria-*` attributes, the role is set via the `role` property of `<ContextMenu />`
 - `<MultiSuggestField />`
     - `texts` property: sets localized texts for the no results option, the option to create a new item, the clear and options buttons, the remove buttons of the tags, and the screen reader announcements of selection changes
 
@@ -37,6 +39,9 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
     - sets `role="listitem"` (lists) or `role="none"` (listboxes) on `<MenuDivider />` children, and `aria-hidden` if the divider has no `title`; explicitly set values are kept, except `role="separator"`
 - `<MenuDivider />`
     - accepts all attributes of the `li` element, e.g. `role` and `aria-hidden`
+- `<MenuItem />`
+    - forwards its `ref` to the `li` element
+    - `roleStructure` property is documented and recommended, it is checked against the `role` of the parent `<Menu />` and may become mandatory in a future version
 - `<ContextMenu />`
     - `role` property: `menu` (default) or `listbox`, forwarded to the included `<Menu />` and used for `aria-haspopup` of the toggler
         - it always defines `aria-haspopup`, a `popupKind` given via `contextOverlayProps` is ignored
@@ -46,9 +51,19 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
     - an `aria-haspopup` set directly on the target element is kept and takes precedence over `popupKind`
 - `<MultiSuggestField />`
     - keyboard interaction follows the [WAI-ARIA combobox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/#keyboardinteraction): `Tab` and `Shift+Tab` only move the focus, they do not select the active option or create a new item from the query anymore, use `Enter` for it
+    - the input element is a `combobox` with `aria-haspopup="listbox"`, `aria-autocomplete="list"` and `aria-controls` referring to the options list, tests that look for a `textbox` need to be adjusted
+    - the options list is a `listbox`, the active option is referenced via `aria-activedescendant`, selected options are marked via `aria-selected`
+    - the clear button, the options toggler and the remove buttons of the tags have accessible names now, and selection changes are announced via a `status` live region, all texts can be set via `texts`
+    - if a custom `itemRenderer` returns a `<MenuItem />` directly then `roleStructure="listoption"`, the option ID and the keyboard handling are added automatically
 - `<Select />`
     - The clear action shows `onClearanceText` as native `title` instead of a `Tooltip`.
     - If not filterable, the focusable combobox renders its default target without a button, and hides focusable elements of custom `children` from the Tab order and screen readers.
+    - The options list is a `listbox` and the combobox refers to the active option via `aria-activedescendant`, using the `id` that is passed to `itemRenderer`. A custom `itemRenderer` must render valid options, otherwise the reference points to nothing or to an element without the `option` role:
+        - Use `roleStructure="none"` and set `role="option"`, `id`, `aria-selected` (from `modifiers.active`) and `tabIndex={-1}` on the `<MenuItem />`, see the `Default` story. With `roleStructure="listoption"` Blueprint puts the `id` on the inner element instead of the option.
+        - Options must not contain interactive elements, e.g. buttons or links. If this cannot be avoided, remove the listbox role via `menuProps={{ role: undefined }}`.
+- `<SuggestField />`, `<CodeAutocompleteField />`
+    - The suggestions are displayed as `listbox` with `option` elements instead of a `menu`. A custom `itemRenderer` of `<SuggestField />` should return a `<MenuItem />` with `roleStructure="listoption"`, without interactive content.
+    - The suggestions list of `<CodeAutocompleteField />` gets the accessible name "Suggestions", it is not translatable yet.
 - `<SuggestField />` passes `isCurrent` to `onSearch` and `loadMoreResults`. After awaiting a response, update caller-owned state only if `isCurrent()` returns `true`.
     - This is technically a breaking change, but it is released as a minor version because only edge cases are affected: callbacks that use a second parameter of their own (it now receives `isCurrent`), and code that calls `onSearch` or `loadMoreResults` of `SuggestFieldProps` directly (it must now pass `isCurrent`). Callbacks that only use the search value need no change.
 
@@ -60,15 +75,22 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ### Fixed
 
-- `<CodeEditor />` keeps dialogs open when Escape releases Tab for keyboard navigation. The navigation hint is shown only when the editor captures Tab.
+- Misused `menu` roles in selection popups and overlays
+    - `<CodeAutocompleteField />` and `<SuggestField />` expose their suggestions as `listbox` with `option` elements, see "Changed"
+    - `<ContextOverlay />` targets do not announce a menu anymore if the overlay displays no menu, see "Changed"
+    - the appearance configuration menu of `<CodeEditor />` uses the `menu` role instead of `listbox`
+    - the tools popups of React Flow nodes and handles (`<NodeTools />`, `<HandleTools />`) keep announcing their menu via `popupKind`
 - `<CodeAutocompleteField />`
     - keeps the surrounding dialog open when Escape dismisses suggestions.
     - keeps validation errors in sync during editing and autocomplete, and avoids spurious `onChange` calls for equivalent line endings during multiline reinitialization
-- Fix misused menu roles in selection popups and overlays
 - `<MultiSuggestField />`
-    - improve keyboard navigation, tag removal and focus handling
-    - improve screen reader labels and selection announcements
-    - preserve filters and keep the dropdown open when toggling existing options
+    - `Escape` closes the options list and returns the focus to the input element
+    - `Enter` and `Space` on a focused option toggle its selection, `Enter` on a focused tag removes it
+    - remove buttons of the tags have individual accessible names instead of the same name for all tags
+    - the query is preserved and the options list stays open when existing options are selected or deselected, unless `clearQueryOnSelection` is set
+    - creating a new item with `Enter` clears the query and keeps the options list open
+    - created options are merged with remote results and with selected items fed back as `items` without duplicates
+    - the loading state ends when the query is cleared, late results of outdated queries are ignored
     - `Enter` does not create a new item from the query anymore if `isValidNewOption` returns `false` for it
 - `<FieldItem />`
     - Clicking a label focuses its control when a native label association is not available, e.g. for CodeEditor.
@@ -89,6 +111,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - `<SuggestField />`
     - ignores stale search and pagination results and prevents overlapping page requests.
 - `<CodeEditor />`
+    - keeps dialogs open when Escape releases Tab for keyboard navigation, the navigation hint is shown only when the editor captures Tab
     - preserve the editor height when disabled
     - apply callback, extension, and appearance changes in place, including `multiline` changes in `<ExtendedCodeEditor />`
     - preserve intent and disabled styling across focus and theme changes
