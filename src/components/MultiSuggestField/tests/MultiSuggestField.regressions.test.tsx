@@ -295,4 +295,53 @@ describe("MultiSuggestField regressions", () => {
         expect(screen.queryByRole("progressbar", { name: "loading" })).not.toBeInTheDocument();
         expect(screen.getByRole("option", { name: "New result" })).toBeInTheDocument();
     });
+
+    describe("does not create items that isValidNewOption rejects", () => {
+        const renderField = () => {
+            const onSelection = jest.fn();
+            const createNewItemFromQuery = jest.fn(createItem);
+            render(
+                <MultiSuggestField<Option>
+                    items={[{ id: "existing", label: "Existing" }]}
+                    itemId={itemId}
+                    itemLabel={itemLabel}
+                    onSelection={onSelection}
+                    createNewItemFromQuery={createNewItemFromQuery}
+                    isValidNewOption={(query) => query.startsWith("ok")}
+                />,
+            );
+            const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+            return { onSelection, createNewItemFromQuery, user, input: screen.getByRole("combobox") };
+        };
+
+        it("ignores Enter for an invalid query", async () => {
+            const { onSelection, createNewItemFromQuery, user, input } = renderField();
+            await user.click(input);
+            await user.type(input, "invalid");
+            await advanceTime(0);
+            expect(screen.queryByRole("option", { name: /invalid/ })).not.toBeInTheDocument();
+
+            await user.keyboard("{Enter}");
+            await advanceTime(0);
+            expect(createNewItemFromQuery).not.toHaveBeenCalledWith("invalid");
+            expect(onSelection).not.toHaveBeenCalledWith(
+                expect.objectContaining({ newlySelected: expect.objectContaining({ id: "invalid" }) }),
+            );
+            expect(screen.queryByRole("button", { name: "Removing tag 'invalid'" })).not.toBeInTheDocument();
+            expect(input).toHaveValue("invalid");
+        });
+
+        it("creates an item for a valid query with Enter", async () => {
+            const { onSelection, user, input } = renderField();
+            await user.click(input);
+            await user.type(input, "ok-new");
+            await advanceTime(0);
+            await user.keyboard("{Enter}");
+            await advanceTime(0);
+            expect(screen.getByRole("button", { name: "Removing tag 'ok-new'" })).toBeInTheDocument();
+            expect(onSelection).toHaveBeenCalledWith(
+                expect.objectContaining({ newlySelected: { id: "ok-new", label: "ok-new" } }),
+            );
+        });
+    });
 });

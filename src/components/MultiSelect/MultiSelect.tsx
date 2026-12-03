@@ -154,7 +154,10 @@ export interface MultiSuggestFieldCommonProps<T>
      * Allows to create new item from a given query. If this is not provided then no new items can be created.
      */
     createNewItemFromQuery?: (query: string) => T;
-    /** Validates if a new item can be created from the current query string. */
+    /**
+     * Validates if a new item can be created from the current query string.
+     * If it returns `false` then the option to create a new item is not displayed and no item is created by pressing `Enter`.
+     */
     isValidNewOption?: (query: string) => boolean;
     /**
      * Items that were newly created and not taken from the list will be post-fixed with this string.
@@ -573,6 +576,16 @@ export function MultiSuggestField<T>({
      * @param handleClick
      * @returns
      */
+    /**
+     * Blueprint creates a new item on `Enter` without checking `isValidNewOption`,
+     * it skips the creation if no item is returned.
+     */
+    const createValidNewItemFromQuery = createNewItemFromQuery
+        ? (query: string): T => {
+              return (isValidNewOption && !isValidNewOption(query) ? undefined : createNewItemFromQuery(query)) as T;
+          }
+        : undefined;
+
     const newItemRenderer = (label: string, active: boolean, handleClick: React.MouseEventHandler<HTMLElement>) => {
         if (!createNewItemFromQuery || (isValidNewOption && !isValidNewOption(label))) return undefined;
         return (
@@ -727,7 +740,7 @@ export function MultiSuggestField<T>({
             noResults={<MenuItem roleStructure="listoption" disabled={true} text={uiTexts.noResults} />}
             tagRenderer={(item) => itemLabel(item)}
             fill={fullWidth}
-            createNewItemFromQuery={createNewItemFromQuery}
+            createNewItemFromQuery={createValidNewItemFromQuery}
             disabled={disabled}
             tagInputProps={{
                 inputProps: {

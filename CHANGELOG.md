@@ -69,6 +69,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
     - improve keyboard navigation, tag removal and focus handling
     - improve screen reader labels and selection announcements
     - preserve filters and keep the dropdown open when toggling existing options
+    - `Enter` does not create a new item from the query anymore if `isValidNewOption` returns `false` for it
 - `<FieldItem />`
     - Clicking a label focuses its control when a native label association is not available, e.g. for CodeEditor.
     - An explicit `labelProps.htmlFor` that refers to an input element of the field item selects the connected input element.
