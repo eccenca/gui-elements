@@ -72,7 +72,9 @@ dropdownOnFocus.args = {
     prePopulateWithItems: false,
     itemId: (item) => item.testId,
     itemLabel: (item) => item.testLabel,
-    noResultText: "No result.",
+    texts: {
+        noResults: "No result.",
+    },
 };
 
 const selectedItems = items.slice(1, 3);

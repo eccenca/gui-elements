@@ -6,11 +6,112 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
-## [26.2.0] - 2026-10-05
+This release mainly improves keyboard usage and screen reader support of selection fields, menus and dialogs. When updating, check custom `itemRenderer` functions and tests that find elements by their role or name.
+
+### Added
+
+- `<ContextMenu />`
+    - `menuProps` property to pass properties to the included menu
+- `<MultiSuggestField />`
+    - `texts` property to translate all texts, including the texts for screen readers
+- `<SilkActivityControl />`, `<ActivityExecutionErrorReportModal />`
+    - `aria-label` and `aria-labelledby` to name error report dialogs without a visible title
+    - `fullScreenTogglerTexts` to translate the full screen button of the error report dialog
+- `<SimpleDialog />`
+    - `fullScreenTogglerTexts` property to translate the full screen button
+- `<SuggestField />`
+    - `searchContextKey` property to reload the suggestions when the search context changes, e.g. after switching the project
+
+### Changed
+
+- `<ContextMenu />`
+    - new `role` property: `menu` (default) or `listbox`, depending on the content
+    - the toggler always announces the popup type that matches `role`, also a custom `togglerElement`, a `popupKind` in `contextOverlayProps` is ignored
+- `<ContextOverlay />`
+    - the target element is not announced as menu toggler anymore by default, set `popupKind` if the overlay displays a menu or list
+    - an `aria-haspopup` that is set directly on the target element is kept
+- `<Menu />`, `<MenuItem />`, `<MenuDivider />`
+    - `<Menu />` has a `role` property (`menu` by default, or e.g. `list`, `listbox`, `navigation`) and adjusts its items and dividers to it
+    - a console warning is shown if the role of an item does not fit to the menu
+    - `<MenuItem />` forwards its `ref`, setting `roleStructure` is recommended and may become mandatory later
+    - `<MenuDivider />` accepts all attributes of an `li` element
+- `<Modal />`, `<SimpleDialog />`, `<AlertDialog />`
+    - invalid `aria-labelledby` references are removed with a console warning, `aria-label` is used as fallback then
+    - `<SimpleDialog />` and `<AlertDialog />` use their intent as fallback name
+    - dialogs without any name lose their dialog role, so always give them a title or `aria-label`
+- `<MultiSuggestField />`
+    - `Tab` only moves the focus, use `Enter` to select an option or to create a new item
+    - the field is exposed as combobox with a list of options, tests that look for a `textbox` need to be adjusted
+    - buttons have names and selection changes are announced to screen readers, the default texts are English, use `texts` to translate them
+- `<Select />`
+    - the options are exposed as accessible list, a custom `itemRenderer` needs to render valid options, see the `Default` story
+    - options must not contain buttons or links, if this cannot be avoided use `menuProps={{ role: undefined }}`
+    - if not filterable, the default target is not a button anymore, and focusable elements inside custom `children` cannot be reached via Tab
+    - the clear button shows `onClearanceText` as native tooltip
+- `<SilkActivityControl />`, `<ActivityExecutionErrorReportModal />`
+    - error report dialogs always get a name for screen readers, the fallback is `translate("showErrorReport")` resp. "Activity execution error report"
+    - the error report dialog uses the full screen button of `<SimpleDialog />`
+- `<SimpleDialog />`
+    - the full screen button has a tooltip and a name, the defaults are "Show in full screen" and "Exit full screen"
+- `<SuggestField />`, `<CodeAutocompleteField />`
+    - the suggestions are exposed as accessible list, a custom `itemRenderer` of `<SuggestField />` should return a `<MenuItem />` with `roleStructure="listoption"`
+    - the suggestions list of `<CodeAutocompleteField />` is named "Suggestions", it cannot be translated yet
+- `<SuggestField />`
+    - `onSearch` and `loadMoreResults` get `isCurrent` as additional parameter, after awaiting a response only update your own state if `isCurrent()` returns `true`
+    - technically a breaking change, but it only affects callbacks that already use a second parameter and code that calls these functions directly
+
+### Deprecated
+
+- `<MultiSuggestField />`
+    - `noResultText`, use `texts.noResults` instead
+    - `newItemCreationText`, use `texts.createNewItem` instead
+
+### Fixed
+
+- `<CodeAutocompleteField />`
+    - `Escape` closes the suggestions without closing the surrounding dialog
+    - validation errors stay up to date while typing, and `onChange` is not called without a real change
+- `<CodeEditor />`
+    - `Escape` does not close the surrounding dialog anymore, the keyboard hint is only shown when it is needed
+    - the editor keeps its height when disabled
+    - property changes are applied to the open editor, e.g. callbacks, extensions, appearance and `multiline` of `<ExtendedCodeEditor />`
+    - intent and disabled styles are kept on focus and theme changes
+    - the appearance menu is announced as menu
+- `<Depiction />`
+    - SVG images with `resizing="contain"` get a valid aspect ratio setting
+- `<FieldItem />`
+    - clicking the label focuses the input element also if there is no native connection, e.g. for `<CodeEditor />`
+    - an explicit `labelProps.htmlFor` is respected, helper text and message are connected to that input element
+    - the connection between label and input element stays correct if one of them changes or if the application sets its own `aria-labelledby`
+- `<Markdown />`
+    - plugins are not accumulated on every render anymore
+- `<MultiSuggestField />`
+    - `Escape` closes the options and keeps the focus in the field
+    - `Enter` and `Space` toggle the focused option, `Enter` removes the focused tag
+    - each remove button of a tag is named after its tag
+    - the search text is kept when selecting existing options (unless `clearQueryOnSelection` is set), and cleared when creating a new item
+    - created items do not appear twice in the options
+    - the loading indicator ends when the search text is cleared, outdated results are ignored
+    - creating new items:
+        - a search text rejected by `isValidNewOption` gets no create option, neither visible nor via arrow keys, and `Enter` creates nothing
+        - `Enter` checks and creates the same text as a click, without leading and trailing spaces
+- `<NodeContent />`
+    - the saved height of resized nodes and sticky notes is restored
+- `<Select />`
+    - keyboard navigation of non-filterable selects works again (`Enter`, arrow keys, `Escape`, `Tab`), with a visible focus
+    - the focus stays in the field and screen readers announce the active option
+    - the clear button can be reached with `Tab`, `Enter` and `Space` clear the selection without opening the options, it is disabled if the select is disabled
+    - without `fill` the select is displayed inline, also if a wrapper element is used
+- `<SuggestField />`
+    - outdated search results are ignored and page requests do not overlap
+
+## [26.2.1] - 2026-11-02
 
 ### Fixed
 
 - resolution for package `@ungap/structured-clone` was set to `v1.3.1` because it was the source why Wiz and Trivy scanners detected vulnerability issues for the gui elements package
+
+## [26.2.0] - 2026-10-05
 
 ### Added
 
