@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+## [26.3.0] - 2026-12-04
+
 This release mainly improves keyboard usage and screen reader support of selection fields, menus and dialogs. When updating, check custom `itemRenderer` functions and tests that find elements by their role or name.
 
 ### Added
