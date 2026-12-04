@@ -6,82 +6,106 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+## [26.3.0] - 2026-12-04
+
+This release mainly improves keyboard usage and screen reader support of selection fields, menus and dialogs. When updating, check custom `itemRenderer` functions and tests that find elements by their role or name.
+
 ### Added
 
+- `<ContextMenu />`
+    - `menuProps` property to pass properties to the included menu
+- `<MultiSuggestField />`
+    - `texts` property to translate all texts, including the texts for screen readers
 - `<SilkActivityControl />`, `<ActivityExecutionErrorReportModal />`
-    - support `aria-label` and `aria-labelledby` for naming activity error report dialogs without a visible title
-    - support `fullScreenTogglerTexts` to set localized texts for the full screen toggler of the error report dialog
+    - `aria-label` and `aria-labelledby` to name error report dialogs without a visible title
+    - `fullScreenTogglerTexts` to translate the full screen button of the error report dialog
 - `<SimpleDialog />`
-    - `fullScreenTogglerTexts` property: sets the texts of the full screen toggler for the `maximize` and `minimize` state, used as `title` and accessible name of the button
-- `<SuggestField />` accepts `searchContextKey` to refresh suggestions when the search context changes.
+    - `fullScreenTogglerTexts` property to translate the full screen button
+- `<SuggestField />`
+    - `searchContextKey` property to reload the suggestions when the search context changes, e.g. after switching the project
 
 ### Changed
 
-- `<SimpleDialog />`
-    - the full screen toggler has an accessible name and a `title` now, the default texts are "Show in full screen" and "Exit full screen", use `fullScreenTogglerTexts` to localize them
-- `<SilkActivityControl />`, `<ActivityExecutionErrorReportModal />`
-    - error report dialogs without title, `aria-label` and `aria-labelledby` get a fallback accessible name, `translate("showErrorReport")` in `<SilkActivityControl />` and "Activity execution error report" in `<ActivityExecutionErrorReportModal />`
-    - the error report dialog uses the full screen toggler of `<SimpleDialog />` instead of an own implementation
-- `<Modal />`
-    - the elements referenced by `aria-labelledby` are checked for existence when the modal is opened, invalid references are reported as console warning and removed from `aria-labelledby`
-    - if none of the elements referenced by `aria-labelledby` exists then a given `aria-label` is used as fallback, without `aria-label` the `role` and `aria-modal` attributes are removed
-- `<SimpleDialog />`, `<AlertDialog />`
-    - the intent state is also used as `aria-label` fallback if none of the elements referenced by `aria-labelledby` exists
-- `<Menu />`
-    - `role` property: `menu` (default), `navigation`, `list`, `listbox`, `none` or `presentation` get special support, other ARIA roles are set as they are
-        - `navigation` is rendered as `list`, the `nav` wrapper must be added by yourself
-    - sets `roleStructure` of `<MenuItem />` children automatically according to the `role` if it is not given, otherwise a console warning is emitted if it does not fit
-    - emits a console warning if an explicitly set `role` of a `<MenuItem />` child does not fit to its (explicitly or automatically set) `roleStructure`
-    - sets `role="listitem"` (lists) or `role="none"` (listboxes) on `<MenuDivider />` children, and `aria-hidden` if the divider has no `title`; explicitly set values are kept, except `role="separator"`
-- `<MenuDivider />`
-    - accepts all attributes of the `li` element, e.g. `role` and `aria-hidden`
 - `<ContextMenu />`
-    - `role` property: `menu` (default) or `listbox`, forwarded to the included `<Menu />` and used for `aria-haspopup` of the toggler
+    - new `role` property: `menu` (default) or `listbox`, depending on the content
+    - the toggler always announces the popup type that matches `role`, also a custom `togglerElement`, a `popupKind` in `contextOverlayProps` is ignored
+- `<ContextOverlay />`
+    - the target element is not announced as menu toggler anymore by default, set `popupKind` if the overlay displays a menu or list
+    - an `aria-haspopup` that is set directly on the target element is kept
+- `<Menu />`, `<MenuItem />`, `<MenuDivider />`
+    - `<Menu />` has a `role` property (`menu` by default, or e.g. `list`, `listbox`, `navigation`) and adjusts its items and dividers to it
+    - a console warning is shown if the role of an item does not fit to the menu
+    - `<MenuItem />` forwards its `ref`, setting `roleStructure` is recommended and may become mandatory later
+    - `<MenuDivider />` accepts all attributes of an `li` element
+- `<Modal />`, `<SimpleDialog />`, `<AlertDialog />`
+    - invalid `aria-labelledby` references are removed with a console warning, `aria-label` is used as fallback then
+    - `<SimpleDialog />` and `<AlertDialog />` use their intent as fallback name
+    - dialogs without any name lose their dialog role, so always give them a title or `aria-label`
 - `<MultiSuggestField />`
-    - keyboard interaction follows the [WAI-ARIA combobox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/#keyboardinteraction): `Tab` and `Shift+Tab` only move the focus, they do not select the active option or create a new item from the query anymore, use `Enter` for it
+    - `Tab` only moves the focus, use `Enter` to select an option or to create a new item
+    - the field is exposed as combobox with a list of options, tests that look for a `textbox` need to be adjusted
+    - buttons have names and selection changes are announced to screen readers, the default texts are English, use `texts` to translate them
 - `<Select />`
-    - The clear action shows `onClearanceText` as native `title` instead of a `Tooltip`.
-    - If not filterable, the focusable combobox renders its default target without a button, and hides focusable elements of custom `children` from the Tab order and screen readers.
-- `<SuggestField />` passes `isCurrent` to `onSearch` and `loadMoreResults`. After awaiting a response, update caller-owned state only if `isCurrent()` returns `true`.
-    - This is technically a breaking change, but it is released as a minor version because only edge cases are affected: callbacks that use a second parameter of their own (it now receives `isCurrent`), and code that calls `onSearch` or `loadMoreResults` of `SuggestFieldProps` directly (it must now pass `isCurrent`). Callbacks that only use the search value need no change.
+    - the options are exposed as accessible list, a custom `itemRenderer` needs to render valid options, see the `Default` story
+    - options must not contain buttons or links, if this cannot be avoided use `menuProps={{ role: undefined }}`
+    - if not filterable, the default target is not a button anymore, and focusable elements inside custom `children` cannot be reached via Tab
+    - the clear button shows `onClearanceText` as native tooltip
+- `<SilkActivityControl />`, `<ActivityExecutionErrorReportModal />`
+    - error report dialogs always get a name for screen readers, the fallback is `translate("showErrorReport")` resp. "Activity execution error report"
+    - the error report dialog uses the full screen button of `<SimpleDialog />`
+- `<SimpleDialog />`
+    - the full screen button has a tooltip and a name, the defaults are "Show in full screen" and "Exit full screen"
+- `<SuggestField />`, `<CodeAutocompleteField />`
+    - the suggestions are exposed as accessible list, a custom `itemRenderer` of `<SuggestField />` should return a `<MenuItem />` with `roleStructure="listoption"`
+    - the suggestions list of `<CodeAutocompleteField />` is named "Suggestions", it cannot be translated yet
+- `<SuggestField />`
+    - `onSearch` and `loadMoreResults` get `isCurrent` as additional parameter, after awaiting a response only update your own state if `isCurrent()` returns `true`
+    - technically a breaking change, but it only affects callbacks that already use a second parameter and code that calls these functions directly
+
+### Deprecated
+
+- `<MultiSuggestField />`
+    - `noResultText`, use `texts.noResults` instead
+    - `newItemCreationText`, use `texts.createNewItem` instead
 
 ### Fixed
 
-- `<CodeEditor />` keeps dialogs open when Escape releases Tab for keyboard navigation. The navigation hint is shown only when the editor captures Tab.
 - `<CodeAutocompleteField />`
-    - keeps the surrounding dialog open when Escape dismisses suggestions.
-    - keeps validation errors in sync during editing and autocomplete, and avoids spurious `onChange` calls for equivalent line endings during multiline reinitialization
-- Fix misused menu roles in selection popups and overlays
-- `<MultiSuggestField />`
-    - improve keyboard navigation, tag removal and focus handling
-    - improve screen reader labels and selection announcements
-    - preserve filters and keep the dropdown open when toggling existing options
-- `<FieldItem />`
-    - Clicking a label focuses its control when a native label association is not available, e.g. for CodeEditor.
-    - An explicit `labelProps.htmlFor` that refers to an input element of the field item selects the connected input element.
-        - Helper text and message are connected to this input element via `aria-describedby`, not always to the first one.
-    - A label ID added to `aria-labelledby` by the field item is removed again if the label or the connected input element changes, also if the label ID is set by the application.
-    - If the input element already has an `aria-labelledby` of the application, the label ID is put in front of it, because that `aria-labelledby` would overrule the native connection via `for`.
-- `<Select />`
-    - Restore keyboard navigation for non-filterable Select.
-        - Restore predictable Enter, arrow key, Escape, and Tab behavior, with a visible focus indicator.
-    - Keep focus on the combobox and expose the active option to screen readers.
-    - Keep the clear action reachable with Tab and Shift+Tab and support clearing with Enter or Space without opening the options.
-    - Expose the clear action as a button named by `onClearanceText`, and as disabled if the Select is disabled.
-    - Prevent any interaction with the clear action of a disabled Select.
-    - Without `fill`, the wrapper element used for `wrapperProps` and test IDs is displayed inline, like the Select itself.
-- `<NodeContent />`
-    - restore the saved height of vertically resized nodes, including sticky notes, while honoring configured resize limits
-- `<SuggestField />`
-    - ignores stale search and pagination results and prevents overlapping page requests.
+    - `Escape` closes the suggestions without closing the surrounding dialog
+    - validation errors stay up to date while typing, and `onChange` is not called without a real change
 - `<CodeEditor />`
-    - preserve the editor height when disabled
-    - apply callback, extension, and appearance changes in place, including `multiline` changes in `<ExtendedCodeEditor />`
-    - preserve intent and disabled styling across focus and theme changes
+    - `Escape` does not close the surrounding dialog anymore, the keyboard hint is only shown when it is needed
+    - the editor keeps its height when disabled
+    - property changes are applied to the open editor, e.g. callbacks, extensions, appearance and `multiline` of `<ExtendedCodeEditor />`
+    - intent and disabled styles are kept on focus and theme changes
+    - the appearance menu is announced as menu
 - `<Depiction />`
-    - inline SVG images with `resizing="contain"` get `preserveAspectRatio="xMidYMid meet"` instead of an empty attribute
+    - SVG images with `resizing="contain"` get a valid aspect ratio setting
+- `<FieldItem />`
+    - clicking the label focuses the input element also if there is no native connection, e.g. for `<CodeEditor />`
+    - an explicit `labelProps.htmlFor` is respected, helper text and message are connected to that input element
+    - the connection between label and input element stays correct if one of them changes or if the application sets its own `aria-labelledby`
 - `<Markdown />`
-    - rehype plugins are no longer accumulated in a module-level list on every render
+    - plugins are not accumulated on every render anymore
+- `<MultiSuggestField />`
+    - `Escape` closes the options and keeps the focus in the field
+    - `Enter` and `Space` toggle the focused option, `Enter` removes the focused tag
+    - each remove button of a tag is named after its tag
+    - the search text is kept when selecting existing options (unless `clearQueryOnSelection` is set), and cleared when creating a new item
+    - created items do not appear twice in the options
+    - the loading indicator ends when the search text is cleared, outdated results are ignored
+    - creating new items:
+        - a search text rejected by `isValidNewOption` gets no create option, neither visible nor via arrow keys, and `Enter` creates nothing
+        - `Enter` checks and creates the same text as a click, without leading and trailing spaces
+- `<NodeContent />`
+    - the saved height of resized nodes and sticky notes is restored
+- `<Select />`
+    - keyboard navigation of non-filterable selects works again (`Enter`, arrow keys, `Escape`, `Tab`), with a visible focus
+    - the focus stays in the field and screen readers announce the active option
+    - the clear button can be reached with `Tab`, `Enter` and `Space` clear the selection without opening the options, it is disabled if the select is disabled
+    - without `fill` the select is displayed inline, also if a wrapper element is used
+- `<SuggestField />`
+    - outdated search results are ignored and page requests do not overlap
 
 ## [26.2.1] - 2026-11-02
 

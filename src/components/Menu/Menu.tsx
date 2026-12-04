@@ -21,7 +21,7 @@ export interface MenuProps extends BlueprintMenuProps {
      * It may become mandatory in a future version.
      * Setting a `role` checks whether `MenuItem` and `MenuDivider` children use a correct `roleStructure`, or sets it automatically.
      * The automatic checks only work if `MenuItem` and `MenuDivider` are used as direct children or inside a `Fragment`.
-     * The checks only work for `menu`, `navigation`, `list`, `listbox`, `none` and `presentation`.
+     * **The checks only work for `menu`, `navigation`, `list`, `listbox`, `none` and `presentation`.**
      * Other roles are applied as they are, and the children are not processed.
      */
     role?: SupportedMenuRole | AriaRole;
