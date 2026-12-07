@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Deprecated
+
+- `<CodeAutocompleteField />`
+    - deprecates `useTabForCompletions`. Use Enter to accept suggestions and Tab to move focus.
+
 ## [26.3.0] - 2026-12-04
 
 This release mainly improves keyboard usage and screen reader support of selection fields, menus and dialogs. When updating, check custom `itemRenderer` functions and tests that find elements by their role or name.
@@ -67,10 +72,6 @@ This release mainly improves keyboard usage and screen reader support of selecti
 - `<MultiSuggestField />`
     - `noResultText`, use `texts.noResults` instead
     - `newItemCreationText`, use `texts.createNewItem` instead
-
-### Deprecated
-
-- `<CodeAutocompleteField />` deprecates `useTabForCompletions`. Use Enter to accept suggestions and Tab to move focus.
 
 ### Fixed
 
