@@ -160,7 +160,7 @@ export interface CodeAutocompleteFieldProps {
     id?: string;
     /**
      * Enables Tab completion and editor indentation.
-     * @deprecated Use Enter to accept suggestions. Omit this prop to use Tab for focus navigation.
+     * @deprecated (v27) Use Enter to accept suggestions. Omit this prop to use Tab for focus navigation.
      */
     useTabForCompletions?: boolean;
     /** An additional element that is put to the left side of the input field */
