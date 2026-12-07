@@ -22,7 +22,7 @@ export interface ContextMenuProps extends TestableComponent {
     /**
      * Role of the included `Menu` element.
      * It defines the `roleStructure` of the `MenuItem` children, e.g. use `listbox` for selectable options.
-     * It is also used for `aria-haspopup` of the toggler element.
+     * It is also used for `aria-haspopup` of the toggler element, an `aria-haspopup` of a custom `togglerElement` is replaced.
      */
     role?: "menu" | "listbox";
     /**
@@ -90,6 +90,7 @@ export const ContextMenu = ({
     "data-testid": dataTestid,
     ...restProps
 }: ContextMenuProps) => {
+    const popupKind = role === "listbox" ? PopupKind.LISTBOX : PopupKind.MENU;
     const toggleButton =
         typeof togglerElement === "string" ? (
             <IconButton
@@ -101,6 +102,12 @@ export const ContextMenu = ({
                 data-test-id={dataTestId ?? undefined}
                 data-testid={dataTestid ?? undefined}
             />
+        ) : React.isValidElement(togglerElement) ? (
+            // The popup kind always matches the role of the included menu, also for custom togglers,
+            // because `ContextOverlay` keeps an `aria-haspopup` that is set directly on the target element.
+            React.cloneElement(togglerElement as ReactElement<{ "aria-haspopup"?: unknown }>, {
+                "aria-haspopup": popupKind,
+            })
         ) : (
             (togglerElement as ReactElement)
         );
@@ -115,7 +122,7 @@ export const ContextMenu = ({
                     {children}
                 </Menu>
             }
-            popupKind={role === "listbox" ? PopupKind.LISTBOX : PopupKind.MENU}
+            popupKind={popupKind}
             disabled={!!disabled}
             usePlaceholder={!preventPlaceholder}
         >
