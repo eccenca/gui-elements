@@ -6,10 +6,21 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added
+
+- `<ActivityControlWidget />`
+    - forwards action `aria-label` and `aria-pressed` to its buttons.
+- `<SearchField />`
+    - accepts `clearButtonAriaLabel` to name the clear button.
+
 ### Deprecated
 
 - `<CodeAutocompleteField />`
     - deprecates `useTabForCompletions`. Use Enter to accept suggestions and Tab to move focus.
+
+### Fixed
+
+- `<IconButton />` uses `text` as its default accessible name. Explicit ARIA labels take precedence.
 
 ## [26.3.0] - 2026-12-04
 

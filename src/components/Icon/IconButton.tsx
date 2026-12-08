@@ -16,7 +16,7 @@ interface ExtendedButtonProps
      */
     name: ValidIconName | string[] | React.ReactElement<TestIconProps>;
     /**
-     * Button text, will be displayed as tooltip.
+     * Tooltip text and default accessible name for the button.
      */
     text?: string;
     /**
@@ -71,6 +71,7 @@ export const IconButton = ({
             tabIndex={text && !tooltipAsTitle ? -1 : undefined}
             title={tooltipAsTitle && text ? text : undefined}
             {...restProps}
+            aria-label={restProps["aria-label"] ?? (restProps["aria-labelledby"] ? undefined : text)}
             icon={
                 typeof name === "string" || Array.isArray(name) ? (
                     <Icon name={name as IconProps["name"]} {...iconProps} />
