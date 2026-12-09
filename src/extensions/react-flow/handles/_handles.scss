@@ -128,6 +128,7 @@ div.react-flow__handle {
     }
 
     &.react-flow__handle-connecting:hover,
+    &.connectingto:hover,
     &.invalid-handle {
         color: $eccgui-color-danger-text;
 
@@ -137,6 +138,7 @@ div.react-flow__handle {
     }
 
     &.react-flow__handle-valid:hover,
+    &.connectingto.valid:hover,
     &.valid-handle {
         color: $eccgui-color-success-text;
     }
