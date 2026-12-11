@@ -1,5 +1,5 @@
-import * as icons from "@carbon/react/icons";
-import { CarbonIconType as IconType } from "@carbon/react/icons";
+import * as icons from "@carbon/icons-react";
+import { CarbonIconType as IconType } from "@carbon/icons-react";
 
 import { transform } from "./transformIcon";
 
