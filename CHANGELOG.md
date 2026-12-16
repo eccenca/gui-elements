@@ -78,6 +78,11 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
     - preserve the editor height when disabled
     - apply callback, extension, and appearance changes in place, including `multiline` changes in `<ExtendedCodeEditor />`
     - preserve intent and disabled styling across focus and theme changes
+- `<StickyNoteNode />` does not modify its `data` property anymore
+- `linking` configuration of `<ReactFlow />`
+    - `nodeTypes` can be used with React Flow v12, too
+- React Flow handles
+    - show the hover colors for valid and invalid connection targets with React Flow v12, too
 - `<Depiction />`
     - inline SVG images with `resizing="contain"` get `preserveAspectRatio="xMidYMid meet"` instead of an empty attribute
 - `<Markdown />`
