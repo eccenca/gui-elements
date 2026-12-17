@@ -1,5 +1,5 @@
 import React from "react";
-import { CarbonIconProps, CarbonIconType } from "@carbon/react/icons";
+import { CarbonIconProps, CarbonIconType } from "@carbon/icons-react";
 
 export const transform = (
     IconSymbol: CarbonIconType,

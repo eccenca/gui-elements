@@ -1,5 +1,5 @@
 import React from "react";
-import { CarbonIconProps, CarbonIconType } from "@carbon/react/icons";
+import { CarbonIconProps, CarbonIconType } from "@carbon/icons-react";
 
 import { IntentTypes } from "../../common/Intent";
 import { CLASSPREFIX as eccgui } from "../../configuration/constants";

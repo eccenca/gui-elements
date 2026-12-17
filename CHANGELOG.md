@@ -13,6 +13,11 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - `<SearchField />`
     - accepts `clearButtonAriaLabel` to name the clear button.
 
+### Changes
+
+- `<Icon />`
+    - the canonical icons are imported from `@carbon/icons-react` instead of `@carbon/react/icons`, so bundlers of the ESM build include only the used icons
+
 ### Deprecated
 
 - `<CodeAutocompleteField />`

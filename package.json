@@ -72,6 +72,7 @@
         "@blueprintjs/core": "6.8.1",
         "@blueprintjs/select": "6.1.1",
         "@carbon/icons": "^11.87.0",
+        "@carbon/icons-react": "^11.87.0",
         "@carbon/react": "^1.115.0",
         "@codemirror/lang-html": "^6.4.12",
         "@codemirror/lang-javascript": "^6.2.5",
