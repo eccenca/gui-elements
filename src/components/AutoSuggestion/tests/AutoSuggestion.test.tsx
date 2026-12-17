@@ -61,15 +61,15 @@ describe("CodeAutocompleteField", () => {
         props = {
             label: "test value path",
             initialValue: "",
-            onChange: jest.fn((value) => {}),
-            fetchSuggestions: jest.fn((inputString, cursorPosition) => undefined),
-            checkInput: jest.fn((inputString) => ({
+            onChange: jest.fn(),
+            fetchSuggestions: jest.fn(() => undefined),
+            checkInput: jest.fn(() => ({
                 valid: true,
             })),
-            onInputChecked: jest.fn((validInput) => {}),
+            onInputChecked: jest.fn(),
             validationErrorText: "",
             clearIconText: "",
-            onFocusChange: jest.fn((hasFocus) => {}),
+            onFocusChange: jest.fn(),
             id: "test-auto-suggestion",
         };
     });
@@ -433,21 +433,15 @@ describe("CodeAutocompleteField", () => {
         expect(editorContainer?.style.height).toBe("");
     });
 
-    it.each([
-        { multiline: false, useTabForCompletions: false },
-        { multiline: false, useTabForCompletions: true },
-        { multiline: true, useTabForCompletions: false },
-        { multiline: true, useTabForCompletions: true },
-    ])(
-        "separates closing suggestions from Escape then Tab navigation ($multiline, $useTabForCompletions)",
-        async ({ multiline, useTabForCompletions }) => {
+    it.each([false, true])(
+        "leaves Tab available for focus navigation with suggestions open or closed (multiline: %s)",
+        async (multiline) => {
             render(
                 <CodeAutocompleteField
                     {...props}
                     initialValue="value"
                     mode="json"
                     multiline={multiline}
-                    useTabForCompletions={useTabForCompletions}
                     autoCompletionRequestDelay={0}
                     fetchSuggestions={(inputString, cursorPosition) => ({
                         inputString,
@@ -465,6 +459,8 @@ describe("CodeAutocompleteField", () => {
             const editor = screen.getByRole("combobox");
             act(() => editor.focus());
             expect(await screen.findByText("completion")).toBeVisible();
+            expect(fireEvent.keyDown(editor, { key: "Tab", code: "Tab", keyCode: 9 })).toBe(true);
+            expect(fireEvent.keyDown(editor, { key: "Tab", code: "Tab", keyCode: 9, shiftKey: true })).toBe(true);
             const view = EditorView.findFromDOM(editor);
             act(() => view?.dispatch({ selection: { anchor: 0, head: 5 } }));
             const initialContent = editor.textContent;
@@ -476,21 +472,9 @@ describe("CodeAutocompleteField", () => {
             expect(editor).toHaveFocus();
             expect(editor.textContent).toBe(initialContent);
 
-            if (!useTabForCompletions) {
-                // Tab is not handled by the editor and stays available for focus navigation.
-                expect(fireEvent.keyDown(editor, { key: "Tab", code: "Tab", keyCode: 9 })).toBe(true);
-                expect(editor.textContent).toBe(initialContent);
-                return;
-            }
-
-            expect(fireEvent.keyDown(editor, { key: "Tab", code: "Tab", keyCode: 9 })).toBe(false);
-            const contentAfterIndent = editor.textContent;
-            expect(contentAfterIndent).not.toBe(initialContent);
-
-            // Once the dropdown is closed, Escape enables CodeMirror's temporary tab-focus mode.
-            expect(fireEvent.keyDown(editor, { key: "Escape", code: "Escape", keyCode: 27 })).toBe(true);
             expect(fireEvent.keyDown(editor, { key: "Tab", code: "Tab", keyCode: 9 })).toBe(true);
-            expect(editor.textContent).toBe(contentAfterIndent);
+            expect(editor.textContent).toBe(initialContent);
+            expect(props.onChange).not.toHaveBeenCalled();
         },
     );
 });

@@ -99,7 +99,8 @@ interface IActivityContextMenu extends TestableComponent {
     menuItems: IActivityMenuAction[];
 }
 
-export interface ActivityControlWidgetAction extends TestableComponent {
+export interface ActivityControlWidgetAction
+    extends TestableComponent, Pick<React.AriaAttributes, "aria-label" | "aria-pressed"> {
     // The action that should be triggered
     action: () => void;
     // The tooltip that should be shown over the action icon on hover
@@ -277,6 +278,8 @@ const ActivityActionButton = ({ action }: ActivityActionButtonProps) => {
         <IconButton
             data-test-id={action["data-test-id"]}
             data-testid={action["data-testid"]}
+            aria-label={action["aria-label"]}
+            aria-pressed={action["aria-pressed"]}
             name={action.icon}
             text={action.tooltip}
             onClick={action.action}
