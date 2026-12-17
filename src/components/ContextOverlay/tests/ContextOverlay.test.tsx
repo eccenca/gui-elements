@@ -41,6 +41,34 @@ describe("ContextOverlay", () => {
         },
     );
 
+    it.each([false, true])(
+        "keeps aria-haspopup of the target element instead of popupKind (placeholder: %s)",
+        async (usePlaceholder) => {
+            render(
+                <ContextOverlay
+                    usePlaceholder={usePlaceholder}
+                    popupKind={PopupKind.MENU}
+                    content={<div role="dialog">Popup</div>}
+                >
+                    <button aria-haspopup="dialog">Open popup</button>
+                </ContextOverlay>,
+            );
+            expect(screen.getByRole("button", { name: "Open popup" })).toHaveAttribute("aria-haspopup", "dialog");
+            fireEvent.click(screen.getByRole("button", { name: "Open popup" }));
+            expect(await screen.findByText("Popup")).toBeVisible();
+            expect(screen.getByRole("button", { name: "Open popup" })).toHaveAttribute("aria-haspopup", "dialog");
+        },
+    );
+
+    it("keeps aria-haspopup of the target element without popupKind", () => {
+        render(
+            <ContextOverlay content={<ul role="listbox">Options</ul>}>
+                <button aria-haspopup="listbox">Open options</button>
+            </ContextOverlay>,
+        );
+        expect(screen.getByRole("button", { name: "Open options" })).toHaveAttribute("aria-haspopup", "listbox");
+    });
+
     it("does not advertise a menu to a custom target renderer", () => {
         render(
             <ContextOverlay

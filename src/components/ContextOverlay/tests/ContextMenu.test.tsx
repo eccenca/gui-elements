@@ -44,6 +44,29 @@ describe("ContextMenu", () => {
         expect(screen.getByRole("button")).toHaveAttribute("aria-haspopup", "menu");
         expect(screen.getByRole("menu")).toBeVisible();
     });
+    it.each([
+        { role: "menu" as const, preventPlaceholder: false },
+        { role: "menu" as const, preventPlaceholder: true },
+        { role: "listbox" as const, preventPlaceholder: false },
+        { role: "listbox" as const, preventPlaceholder: true },
+    ])(
+        "announces the role $role of the menu for a custom toggler with own aria-haspopup (preventPlaceholder: $preventPlaceholder)",
+        async ({ role, preventPlaceholder }) => {
+            render(
+                <ContextMenu
+                    role={role}
+                    preventPlaceholder={preventPlaceholder}
+                    togglerElement={<button aria-haspopup="true">Open</button>}
+                >
+                    <MenuItem text="First option" />
+                </ContextMenu>,
+            );
+            expect(screen.getByRole("button", { name: "Open" })).toHaveAttribute("aria-haspopup", role);
+            fireEvent.click(screen.getByRole("button", { name: "Open" }));
+            expect(await screen.findByRole(role)).toBeInTheDocument();
+            expect(screen.getByRole("button", { name: "Open" })).toHaveAttribute("aria-haspopup", role);
+        },
+    );
     it("should use role `menu` for the menu by default", async () => {
         const { container } = render(<ContextMenu {...ContextMenuStory.args} preventPlaceholder={true} />);
         fireEvent.click(container.getElementsByClassName(overlayWrapper)[0]);

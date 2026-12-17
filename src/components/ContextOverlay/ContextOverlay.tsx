@@ -14,6 +14,7 @@ export interface ContextOverlayProps extends Omit<BlueprintPopoverProps, "positi
     /**
      * Semantic type of the popup, matching its content role.
      * When omitted, the target uses aria-haspopup="false" for generic attached content.
+     * An `aria-haspopup` set directly on the target element takes precedence over this property.
      */
     popupKind?: BlueprintPopoverProps["popupKind"];
     /**
@@ -52,6 +53,15 @@ export const ContextOverlay = ({
     popupKind,
     ...otherPopoverProps
 }: ContextOverlayProps) => {
+    /**
+     * An `aria-haspopup` that is set directly on the target element is kept,
+     * otherwise `popupKind` is used, with `false` as fallback for generic attached content.
+     */
+    const targetAriaHaspopup = BlueprintUtils.ensureElement(React.Children.toArray(children)[0])?.props?.[
+        "aria-haspopup"
+    ];
+    const ariaHaspopup = targetAriaHaspopup ?? popupKind ?? false;
+
     const placeholderRef = React.useRef<HTMLElement>(null);
     const eventMemory = React.useRef<undefined | "mouseenter" | "focusin" | "click">(undefined);
     const swapDelay = React.useRef<null | NodeJS.Timeout>(null);
@@ -166,9 +176,7 @@ export const ContextOverlay = ({
             React.cloneElement(childTarget, {
                 ...childTarget.props,
                 "aria-haspopup":
-                    otherPopoverProps.interactionKind === InteractionKind.HOVER_TARGET_ONLY
-                        ? undefined
-                        : (popupKind ?? false),
+                    otherPopoverProps.interactionKind === InteractionKind.HOVER_TARGET_ONLY ? undefined : ariaHaspopup,
                 className:
                     childTarget.props.className ?? "" + (otherPopoverProps.fill ? ` ${BlueprintClasses.FILL}` : ""),
                 tabIndex:
@@ -204,8 +212,9 @@ export const ContextOverlay = ({
                 ) : undefined
             }
             {...otherPopoverProps}
-            // Blueprint forwards this value directly to aria-haspopup, but its type excludes the valid false value.
-            popupKind={(popupKind ?? false) as BlueprintPopoverProps["popupKind"]}
+            // Blueprint forwards this value directly to aria-haspopup and overwrites the one of the target element,
+            // but its type excludes valid values like `false`.
+            popupKind={ariaHaspopup as BlueprintPopoverProps["popupKind"]}
             className={targetClassName}
             portalClassName={portalClassNameFinal.trim() ?? undefined}
             ref={refocus}

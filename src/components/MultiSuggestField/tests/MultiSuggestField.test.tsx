@@ -214,6 +214,80 @@ describe("MultiSuggestField", () => {
         expect(screen.getByRole("button", { name: "Show options" })).toBeInTheDocument();
     });
 
+    it("uses localized texts for options, buttons and announcements", async () => {
+        const selected = predefinedNotControlledValues.args.selectedItems[0];
+        render(
+            <MultiSuggestField
+                {...predefinedNotControlledValues.args}
+                selectedItems={[selected]}
+                createNewItemFromQuery={(label) => ({ testId: label, testLabel: label })}
+                texts={{
+                    noResults: "Keine Treffer",
+                    createNewItem: (query) => `„${query}“ hinzufügen`,
+                    clearSelection: "Auswahl leeren",
+                    showOptions: "Optionen anzeigen",
+                    removeTag: (label) => `${label} entfernen`,
+                    itemSelected: (label) => `${label} ausgewählt`,
+                    itemRemoved: (label) => `${label} abgewählt`,
+                    selectionCleared: "Auswahl geleert",
+                }}
+            />,
+        );
+        expect(screen.getByRole("button", { name: "Auswahl leeren" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Optionen anzeigen" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: `${selected.testLabel} entfernen` })).toBeInTheDocument();
+
+        const input = screen.getByRole("combobox");
+        await userEvent.click(input);
+        await userEvent.type(input, "new tag");
+        expect(await screen.findByRole("option", { name: "„new tag“ hinzufügen" })).toBeInTheDocument();
+        await userEvent.keyboard("{Enter}");
+        expect(screen.getByRole("status")).toHaveTextContent("new tag ausgewählt");
+
+        await userEvent.click(screen.getByRole("button", { name: "new tag entfernen" }));
+        expect(screen.getByRole("status")).toHaveTextContent("new tag abgewählt");
+
+        await userEvent.click(screen.getByRole("button", { name: "Auswahl leeren" }));
+        expect(screen.getByRole("status")).toHaveTextContent("Auswahl geleert");
+    });
+
+    it("shows a localized text if no option matches", async () => {
+        render(<MultiSuggestField {...dropdownOnFocus.args} texts={{ noResults: "Keine Treffer" }} />);
+        const input = screen.getByRole("combobox");
+        await userEvent.click(input);
+        await userEvent.type(input, "xyz");
+        expect(await screen.findByText("Keine Treffer")).toBeInTheDocument();
+    });
+
+    it("keeps supporting the deprecated text properties, but prefers texts", async () => {
+        const { unmount } = render(
+            <MultiSuggestField
+                {...Default.args}
+                noResultText="Old no results"
+                newItemCreationText="Old create"
+                createNewItemFromQuery={(label) => ({ testId: label, testLabel: label })}
+            />,
+        );
+        let input = screen.getByRole("combobox");
+        await userEvent.click(input);
+        await userEvent.type(input, "new tag");
+        expect(await screen.findByRole("option", { name: "Old create 'new tag'" })).toBeInTheDocument();
+        unmount();
+
+        render(
+            <MultiSuggestField
+                {...Default.args}
+                newItemCreationText="Old create"
+                texts={{ createNewItem: (query) => `New create ${query}` }}
+                createNewItemFromQuery={(label) => ({ testId: label, testLabel: label })}
+            />,
+        );
+        input = screen.getByRole("combobox");
+        await userEvent.click(input);
+        await userEvent.type(input, "new tag");
+        expect(await screen.findByRole("option", { name: "New create new tag" })).toBeInTheDocument();
+    });
+
     it("keeps custom option and tag props while exposing option selection", async () => {
         const selected = predefinedNotControlledValues.args.selectedItems[0];
         render(
@@ -322,7 +396,7 @@ describe("MultiSuggestField", () => {
 
                 expect(menuItems.length).toBe(1);
 
-                const noResult = screen.queryByText(dropdownOnFocus.args.noResultText);
+                const noResult = screen.queryByText(dropdownOnFocus.args.texts!.noResults!);
                 expect(noResult).not.toBeInTheDocument();
             });
 
@@ -336,7 +410,7 @@ describe("MultiSuggestField", () => {
 
                 expect(menuItems.length).toBe(1);
 
-                const noResult = screen.queryByText(dropdownOnFocus.args.noResultText);
+                const noResult = screen.queryByText(dropdownOnFocus.args.texts!.noResults!);
                 expect(noResult).toBeInTheDocument();
             });
 
