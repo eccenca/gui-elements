@@ -26,6 +26,11 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 ### Fixed
 
 - `<IconButton />` uses `text` as its default accessible name. Explicit ARIA labels take precedence.
+- `<StickyNoteNode />` does not modify its `data` property anymore
+- `linking` configuration of `<ReactFlow />`
+    - `nodeTypes` can be used with React Flow v12, too
+- React Flow handles
+    - show the hover colors for valid and invalid connection targets with React Flow v12, too
 
 ## [26.3.0] - 2026-12-04
 

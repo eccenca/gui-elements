@@ -1,5 +1,3 @@
-import { NodeProps } from "react-flow-renderer";
-
 import { EdgeStep } from "./../../../extensions/react-flow/edges/EdgeStep";
 import { NodeDefault } from "./../../../extensions/react-flow/nodes/NodeDefault";
 import { StickyNoteNode } from "./../nodes/StickyNoteNode";
@@ -14,7 +12,7 @@ const edgeTypes = {
     danger: EdgeStep,
 };
 
-const nodeTypes: Record<LINKING_NODE_TYPES, React.ComponentType<NodeProps>> = {
+const nodeTypes = {
     default: NodeDefault,
     sourcepath: NodeDefault,
     targetpath: NodeDefault,
@@ -23,6 +21,6 @@ const nodeTypes: Record<LINKING_NODE_TYPES, React.ComponentType<NodeProps>> = {
     comparator: NodeDefault,
     aggregator: NodeDefault,
     stickynote: StickyNoteNode,
-};
+} satisfies Record<LINKING_NODE_TYPES, typeof NodeDefault | typeof StickyNoteNode>;
 
 export { edgeTypes, nodeTypes };
