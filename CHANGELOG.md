@@ -12,8 +12,6 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
     - forwards action `aria-label` and `aria-pressed` to its buttons.
 - `<SearchField />`
     - accepts `clearButtonAriaLabel` to name the clear button.
-- `<ContextOverlay />`
-    - re-exports `PopupKind` for its `popupKind` property, so it does not need to be imported from `@blueprintjs/core`.
 - `<SuggestField />`
     - provides the option ID as `modifiers.id` to `itemRenderer` and `createNewItem.itemRenderer`. Set it on the element with the `option` role.
     - the input field references the active option via `aria-activedescendant`, so screen readers announce it while the focus stays in the input field.
