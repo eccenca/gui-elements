@@ -17,6 +17,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - `<SuggestField />`
     - provides the option ID as `modifiers.id` to `itemRenderer` and `createNewItem.itemRenderer`. Set it on the element with the `option` role.
     - the input field references the active option via `aria-activedescendant`, so screen readers announce it while the focus stays in the input field.
+    - accepts `menuProps` for the list of options, e.g. `role: "list"` if the options contain interactive content. The messages for loading and no results adapt to that role.
 
 ### Changes
 

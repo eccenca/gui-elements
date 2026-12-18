@@ -213,4 +213,57 @@ describe("SuggestField", () => {
             jest.useRealTimers();
         }
     });
+
+    it("applies menu props to the list of options", async () => {
+        const onScroll = jest.fn();
+        const loadMoreResults = jest.fn(async () => undefined);
+        render(
+            <SuggestField<string, string>
+                onSearch={() => ["Alpha"]}
+                itemRenderer={(item, _query, modifiers) => (
+                    <li id={modifiers.id}>
+                        {item} <button>Details</button>
+                    </li>
+                )}
+                itemValueRenderer={(item) => item}
+                itemValueSelector={(item) => item}
+                itemValueString={(item) => item}
+                noResultText="No results"
+                loadMoreResults={loadMoreResults}
+                menuProps={{ role: "list", "aria-label": "Suggestions", onScroll }}
+            />,
+        );
+
+        const input = screen.getByRole("combobox");
+        act(() => input.focus());
+        await waitFor(() => expect(screen.getByRole("list", { name: "Suggestions" })).toHaveTextContent("Alpha"));
+        const list = screen.getByRole("list", { name: "Suggestions" });
+
+        expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+
+        fireEvent.scroll(list);
+        expect(onScroll).toHaveBeenCalledTimes(1);
+        await waitFor(() => expect(loadMoreResults).toHaveBeenCalledTimes(1));
+    });
+
+    it("adapts the message without results to the list role", async () => {
+        render(
+            <SuggestField<string, string>
+                onSearch={() => []}
+                itemRenderer={(item) => item}
+                itemValueRenderer={(item) => item}
+                itemValueSelector={(item) => item}
+                itemValueString={(item) => item}
+                noResultText="No results"
+                menuProps={{ role: "list" }}
+            />,
+        );
+
+        act(() => screen.getByRole("combobox").focus());
+        await waitFor(() => expect(screen.getByRole("list")).toHaveTextContent("No results"));
+        const list = screen.getByRole("list");
+
+        expect(list.querySelectorAll('[role="option"]')).toHaveLength(0);
+        expect(screen.getByRole("listitem")).toHaveTextContent("No results");
+    });
 });

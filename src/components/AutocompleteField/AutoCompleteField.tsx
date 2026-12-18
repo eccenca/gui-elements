@@ -11,7 +11,7 @@ import { CLASSPREFIX as eccgui } from "../../configuration/constants";
 import type { ContextOverlayProps } from "../ContextOverlay/ContextOverlay";
 import { IconButton } from "../Icon/IconButton";
 import { Menu } from "../Menu/Menu";
-import { MenuItem } from "../Menu/MenuItem";
+import { MenuItem, MenuItemProps } from "../Menu/MenuItem";
 import { Notification } from "../Notification/Notification";
 import { Spinner } from "../Spinner/Spinner";
 import { Highlighter } from "../Typography/Highlighter";
@@ -20,6 +20,14 @@ import { OverflowText } from "../Typography/OverflowText";
 import { SuggestFieldItemRendererModifierProps } from "./interfaces";
 
 type SearchFunction<T> = (value: string, isCurrent: () => boolean) => T[] | Promise<T[]>;
+
+const messageRoleStructures: Partial<Record<React.AriaRole, MenuItemProps["roleStructure"]>> = {
+    listbox: "listoption",
+    list: "listitem",
+    menu: "menuitem",
+    none: "none",
+    presentation: "none",
+};
 
 function errorDetails(error: unknown): string {
     return error && typeof error === "object" && "message" in error && typeof error.message === "string"
@@ -165,6 +173,12 @@ export interface SuggestFieldProps<T, UPDATE_VALUE> {
     fill?: boolean;
     /** Fetches more options for the current search. */
     loadMoreResults?: (isCurrent: () => boolean) => Promise<T[] | undefined>;
+    /**
+     * Props of the list element of the options.
+     * Its `role` defaults to `listbox`, change it e.g. to `list` if the options contain interactive content.
+     * The `id` is always set internally, the input field references the list by it.
+     */
+    menuProps?: Omit<React.HTMLAttributes<HTMLUListElement>, "id">;
 }
 
 /**
@@ -202,6 +216,7 @@ export function SuggestField<T, UPDATE_VALUE>(props: SuggestFieldProps<T, UPDATE
         hasBackDrop = false,
         fill = true,
         loadMoreResults,
+        menuProps,
         ...otherProps
     } = props;
     const [selectedItem, setSelectedItem] = useState<T | undefined>(initialValue);
@@ -422,6 +437,9 @@ export function SuggestField<T, UPDATE_VALUE>(props: SuggestFieldProps<T, UPDATE
     const requestErrorRenderer = () => {
         return <Notification intent="danger" message={requestError} />;
     };
+    // Structure of message items in the list, e.g. "no results", regarding the list role
+    const messageRoleStructure: MenuItemProps["roleStructure"] =
+        (menuProps?.role && messageRoleStructures[menuProps.role]) || "listoption";
     // Points the combobox to the active option, so it is announced while the focus stays in the input field
     // Blueprint reports the active item before the changed list is rendered, so the option is looked up in the next frame.
     const handleActiveItemChange = (activeItem: T | null, isCreateNewItem: boolean) => {
@@ -571,14 +589,18 @@ export function SuggestField<T, UPDATE_VALUE>(props: SuggestFieldProps<T, UPDATE
             inputValueRenderer={selectedItem !== undefined ? itemValueRenderer : () => ""}
             itemRenderer={requestError ? requestErrorRenderer : optionRenderer}
             itemsEqual={areEqualItems}
-            noResults={<MenuItem roleStructure="listoption" disabled={true} text={noResultText} />}
+            noResults={<MenuItem roleStructure={messageRoleStructure} disabled={true} text={noResultText} />}
             onItemSelect={onSelectionChange}
             onActiveItemChange={handleActiveItemChange}
             onQueryChange={updateQuery}
             resetOnQuery={false}
             closeOnSelect={true}
             menuProps={{
-                onScroll: handleMenuScroll,
+                ...menuProps,
+                onScroll: (event: React.UIEvent<HTMLUListElement>) => {
+                    menuProps?.onScroll?.(event);
+                    handleMenuScroll(event);
+                },
             }}
             query={query}
             popoverProps={updatedContextOverlayProps}
@@ -590,12 +612,8 @@ export function SuggestField<T, UPDATE_VALUE>(props: SuggestFieldProps<T, UPDATE
             itemListRenderer={
                 listLoading
                     ? () => (
-                          <Menu role="listbox">
-                              <MenuItem
-                                  roleStructure="listoption"
-                                  disabled={true}
-                                  text={<Spinner position={"inline"} />}
-                              />
+                          <Menu role="listbox" {...menuProps}>
+                              <MenuItem disabled={true} text={<Spinner position={"inline"} />} />
                           </Menu>
                       )
                     : undefined
