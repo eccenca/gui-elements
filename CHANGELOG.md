@@ -12,6 +12,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
     - forwards action `aria-label` and `aria-pressed` to its buttons.
 - `<SearchField />`
     - accepts `clearButtonAriaLabel` to name the clear button.
+- `<ContextOverlay />`
+    - re-exports `PopupKind` for its `popupKind` property, so it does not need to be imported from `@blueprintjs/core`.
 
 ### Changes
 
@@ -29,6 +31,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - `<StickyNoteNode />` does not modify its `data` property anymore
 - `linking` configuration of `<ReactFlow />`
     - `nodeTypes` can be used with React Flow v12, too
+- `<NodeTools />`
+    - `menuFunctionsCallback` is typed to return `void` instead of `any`, its return value was never used
 - React Flow handles
     - show the hover colors for valid and invalid connection targets with React Flow v12, too
 

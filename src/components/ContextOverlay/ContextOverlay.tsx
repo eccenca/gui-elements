@@ -10,6 +10,11 @@ import {
 import { CLASSPREFIX as eccgui } from "../../configuration/constants";
 import { WhiteSpaceContainer, WhiteSpaceContainerProps } from "../Typography";
 
+/**
+ * Semantic types for the `popupKind` property of `ContextOverlay`.
+ */
+export { PopupKind } from "@blueprintjs/core";
+
 export interface ContextOverlayProps extends Omit<BlueprintPopoverProps, "position"> {
     /**
      * Semantic type of the popup, matching its content role.
@@ -132,8 +137,8 @@ export const ContextOverlay = ({
         return () => {};
     }, [!!placeholderRef.current, otherPopoverProps.interactionKind]);
 
-    const refocus = React.useCallback((node: any) => {
-        const target = node?.targetRef.current.children[0];
+    const refocus = React.useCallback((node: BlueprintPopover | null) => {
+        const target = node?.targetRef.current?.children[0] as HTMLElement | undefined;
         if (!eventMemory.current || !target) {
             return;
         }
