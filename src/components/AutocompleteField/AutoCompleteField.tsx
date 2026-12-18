@@ -2,8 +2,9 @@ import React, { useEffect, useState } from "react";
 import {
     HTMLInputProps as BlueprintHTMLInputProps,
     InputGroupProps as BlueprintInputGroupProps,
+    mergeRefs,
 } from "@blueprintjs/core";
-import { Suggest as BlueprintSuggest } from "@blueprintjs/select";
+import { ItemRenderer as BlueprintItemRenderer, Suggest as BlueprintSuggest } from "@blueprintjs/select";
 
 import { preventReactFlowDragClass } from "../../cmem/react-flow/ReactFlow/constants";
 import { CLASSPREFIX as eccgui } from "../../configuration/constants";
@@ -48,7 +49,7 @@ export interface SuggestFieldProps<T, UPDATE_VALUE> {
      * @param value The value that has been converted with itemValueSelector.
      * @param e     The event
      */
-    onChange?(value: UPDATE_VALUE, e?: React.SyntheticEvent<HTMLElement>): any;
+    onChange?(value: UPDATE_VALUE, e?: React.SyntheticEvent<HTMLElement>): void;
 
     /**
      * The initial value for the auto-complete input field
@@ -69,7 +70,7 @@ export interface SuggestFieldProps<T, UPDATE_VALUE> {
         item: T,
         query: string,
         modifiers: SuggestFieldItemRendererModifierProps,
-        handleClick: () => any,
+        handleClick: (event?: React.MouseEvent<HTMLElement>) => void,
     ): string | React.JSX.Element;
 
     /** Renders the string that should be displayed in the input field after the item has been selected.
@@ -218,6 +219,19 @@ export function SuggestField<T, UPDATE_VALUE>(props: SuggestFieldProps<T, UPDATE
 
     // The suggestions that match the user's input
     const [filtered, setFiltered] = useState<T[]>([]);
+    // The combobox input, referencing the active option via `aria-activedescendant`
+    const inputRef = React.useRef<HTMLInputElement | null>(null);
+    // IDs of the rendered options, by item key
+    const optionIds = React.useRef(new Map<string, string>());
+    const createNewItemId = `${React.useId()}-create`;
+    const activeDescendantFrame = React.useRef<number>();
+    useEffect(() => {
+        return () => {
+            if (activeDescendantFrame.current !== undefined) {
+                cancelAnimationFrame(activeDescendantFrame.current);
+            }
+        };
+    }, []);
 
     const readOnly = !!otherProps.inputProps?.readOnly;
 
@@ -260,6 +274,8 @@ export function SuggestField<T, UPDATE_VALUE>(props: SuggestFieldProps<T, UPDATE
         activeSearch.current = search;
         const isCurrent = () => activeSearch.current === search;
         setListLoading(true);
+        // The options are replaced by a loading indicator
+        inputRef.current?.removeAttribute("aria-activedescendant");
         setRequestError(undefined);
         const timeout = window.setTimeout(async () => {
             if (isCurrent()) {
@@ -284,6 +300,7 @@ export function SuggestField<T, UPDATE_VALUE>(props: SuggestFieldProps<T, UPDATE
 
     // On popover close reset query to selected item
     const onPopoverClose = () => {
+        inputRef.current?.removeAttribute("aria-activedescendant");
         // Reset query to selected value when loosing focus, so the selected value can always be edited.
         setQueryToSelectedValue(selectedItem);
         // Reset option list when the popover closes, so next use there is not displayed a stale list
@@ -291,13 +308,13 @@ export function SuggestField<T, UPDATE_VALUE>(props: SuggestFieldProps<T, UPDATE
     };
 
     // Triggered when an item from the selection list gets selected
-    const onSelectionChange = (value: any, e: any) => {
+    const onSelectionChange = (value: T, e?: React.SyntheticEvent<HTMLElement>) => {
         setSelectedItem(value);
         onChange?.(itemValueSelector(value), e);
         setQueryToSelectedValue(value);
     };
 
-    const areEqualItems = (itemA: any, itemB: any) => itemValueSelector(itemA) === itemValueSelector(itemB);
+    const areEqualItems = (itemA: T, itemB: T) => itemValueSelector(itemA) === itemValueSelector(itemB);
 
     // Return the index of the item in the array based on the itemValueRenderer value
     const itemIndexOf = (arr: T[], searchItem: T): number => {
@@ -352,24 +369,31 @@ export function SuggestField<T, UPDATE_VALUE>(props: SuggestFieldProps<T, UPDATE
     };
 
     // Renders the item in the selection list
-    const optionRenderer = (
-        item: any,
-        { handleClick, modifiers, query }: { handleClick: any; modifiers: any; query: any },
-    ) => {
+    const optionRenderer: BlueprintItemRenderer<T> = (item, { handleClick, id, modifiers, query }) => {
         if (!modifiers.matchesPredicate) {
             return null;
         }
+        if (id) {
+            optionIds.current.set(itemKey(item), id);
+        }
         const relevantModifiers: SuggestFieldItemRendererModifierProps = {
+            id,
             active: modifiers.active,
             disabled: modifiers.disabled,
             highlightingEnabled: highlightingEnabled,
         };
 
-        const renderedItem = itemRenderer(item, query, relevantModifiers, handleClick);
+        const renderedItem = itemRenderer(item, query, relevantModifiers, (event) =>
+            handleClick(event as React.MouseEvent<HTMLElement>),
+        );
         if (typeof renderedItem === "string") {
             return (
                 <MenuItem
-                    roleStructure="listoption"
+                    roleStructure="none"
+                    role="option"
+                    id={id}
+                    aria-selected={modifiers.active}
+                    tabIndex={-1}
                     active={modifiers.active}
                     disabled={modifiers.disabled}
                     key={itemKey(item)}
@@ -397,6 +421,26 @@ export function SuggestField<T, UPDATE_VALUE>(props: SuggestFieldProps<T, UPDATE
     };
     const requestErrorRenderer = () => {
         return <Notification intent="danger" message={requestError} />;
+    };
+    // Points the combobox to the active option, so it is announced while the focus stays in the input field
+    // Blueprint reports the active item before the changed list is rendered, so the option is looked up in the next frame.
+    const handleActiveItemChange = (activeItem: T | null, isCreateNewItem: boolean) => {
+        if (activeDescendantFrame.current !== undefined) {
+            cancelAnimationFrame(activeDescendantFrame.current);
+        }
+        activeDescendantFrame.current = requestAnimationFrame(() => {
+            activeDescendantFrame.current = undefined;
+            const optionId = isCreateNewItem
+                ? createNewItemId
+                : activeItem !== null
+                  ? optionIds.current.get(itemKey(activeItem))
+                  : undefined;
+            if (optionId && document.getElementById(optionId)) {
+                inputRef.current?.setAttribute("aria-activedescendant", optionId);
+            } else {
+                inputRef.current?.removeAttribute("aria-activedescendant");
+            }
+        });
     };
     // Optional clear button to reset the selected value
     const clearButton =
@@ -434,6 +478,7 @@ export function SuggestField<T, UPDATE_VALUE>(props: SuggestFieldProps<T, UPDATE
         onBlur: handleOnFocusOut,
         onFocus: handleOnFocusIn,
         ...otherProps.inputProps,
+        inputRef: mergeRefs(inputRef, otherProps.inputProps?.inputRef),
         title:
             selectedItem !== undefined && (readOnly || disabled)
                 ? itemValueString(selectedItem)
@@ -468,7 +513,11 @@ export function SuggestField<T, UPDATE_VALUE>(props: SuggestFieldProps<T, UPDATE
                       // Never show create new item option if the same item is already selected
                       return undefined;
                   } else {
-                      return createNewItem!.itemRenderer(query, { active, highlightingEnabled: false }, handleClick);
+                      return createNewItem!.itemRenderer(
+                          query,
+                          { id: createNewItemId, active, highlightingEnabled: false },
+                          handleClick,
+                      );
                   }
               },
               createNewItemPosition,
@@ -524,6 +573,7 @@ export function SuggestField<T, UPDATE_VALUE>(props: SuggestFieldProps<T, UPDATE
             itemsEqual={areEqualItems}
             noResults={<MenuItem roleStructure="listoption" disabled={true} text={noResultText} />}
             onItemSelect={onSelectionChange}
+            onActiveItemChange={handleActiveItemChange}
             onQueryChange={updateQuery}
             resetOnQuery={false}
             closeOnSelect={true}
@@ -531,14 +581,12 @@ export function SuggestField<T, UPDATE_VALUE>(props: SuggestFieldProps<T, UPDATE
                 onScroll: handleMenuScroll,
             }}
             query={query}
-            // This leads to odd compile errors without "as any"
-            popoverProps={updatedContextOverlayProps as any}
+            popoverProps={updatedContextOverlayProps}
             popoverContentProps={{ className: preventReactFlowDragClass }}
             selectedItem={selectedItem}
             fill={fill}
             {...createNewItemProps}
-            // This leads to odd compile errors without "as any"
-            inputProps={updatedInputProps as any}
+            inputProps={updatedInputProps}
             itemListRenderer={
                 listLoading
                     ? () => (

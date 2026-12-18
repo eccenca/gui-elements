@@ -31,7 +31,11 @@ export const createNewItemRendererFactory = (
         }
         return (
             <MenuItem
-                roleStructure="listoption"
+                roleStructure="none"
+                role="option"
+                id={modifiers.id}
+                aria-selected={modifiers.active}
+                tabIndex={-1}
                 icon={iconName}
                 active={modifiers.active}
                 key={query}
