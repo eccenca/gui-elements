@@ -249,6 +249,11 @@ export function SuggestField<T, UPDATE_VALUE>(props: SuggestFieldProps<T, UPDATE
     // Blueprint's `Suggest` references a list ID that its `QueryList` overrides, so the list ID is set here for both
     const listboxId = `${generatedId}-listbox`;
     const activeDescendantFrame = React.useRef<number>();
+    // The active option as last reported by Blueprint
+    const activeOption = React.useRef<{ item: T | null; isCreateNewItem: boolean }>({
+        item: null,
+        isCreateNewItem: false,
+    });
     useEffect(() => {
         return () => {
             if (activeDescendantFrame.current !== undefined) {
@@ -451,12 +456,13 @@ export function SuggestField<T, UPDATE_VALUE>(props: SuggestFieldProps<T, UPDATE
         (menuProps?.role && messageRoleStructures[menuProps.role]) || "listoption";
     // Points the combobox to the active option, so it is announced while the focus stays in the input field
     // Blueprint reports the active item before the changed list is rendered, so the option is looked up in the next frame.
-    const handleActiveItemChange = (activeItem: T | null, isCreateNewItem: boolean) => {
+    const syncActiveDescendant = () => {
         if (activeDescendantFrame.current !== undefined) {
             cancelAnimationFrame(activeDescendantFrame.current);
         }
         activeDescendantFrame.current = requestAnimationFrame(() => {
             activeDescendantFrame.current = undefined;
+            const { item: activeItem, isCreateNewItem } = activeOption.current;
             const optionId = isCreateNewItem
                 ? createNewItemId
                 : activeItem !== null
@@ -469,6 +475,17 @@ export function SuggestField<T, UPDATE_VALUE>(props: SuggestFieldProps<T, UPDATE
             }
         });
     };
+    const handleActiveItemChange = (activeItem: T | null, isCreateNewItem: boolean) => {
+        activeOption.current = { item: activeItem, isCreateNewItem };
+        syncActiveDescendant();
+    };
+    // Blueprint keeps the active item without reporting it again if it is still part of new results,
+    // so the reference is restored after the loading indicator has been replaced by the options.
+    useEffect(() => {
+        if (!listLoading) {
+            syncActiveDescendant();
+        }
+    }, [listLoading, filtered]);
     // Optional clear button to reset the selected value
     const clearButton =
         !readOnly && !disabled && reset && selectedItem != null && reset.resettableValue(selectedItem) ? (

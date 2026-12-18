@@ -145,6 +145,36 @@ describe("SuggestField", () => {
         await waitFor(() => expect(input).not.toHaveAttribute("aria-activedescendant"));
     });
 
+    it.each([
+        ["at the same position", "a"],
+        ["at another position", "b"],
+    ])("references the active option again if it is part of new results %s", async (_position, typed) => {
+        render(
+            <SuggestField<string, string>
+                onSearch={(query) => ["Alpha", "Beta"].filter((item) => item.toLowerCase().includes(query))}
+                itemRenderer={(item) => item}
+                itemValueRenderer={(item) => item}
+                itemValueSelector={(item) => item}
+                itemValueString={(item) => item}
+                noResultText="No results"
+            />,
+        );
+
+        const input = screen.getByRole("combobox");
+        act(() => input.focus());
+        await waitFor(() => expect(screen.getByRole("listbox")).toHaveTextContent("Beta"));
+        fireEvent.keyDown(input, { key: "ArrowDown" });
+        await waitFor(() => expect(input).toHaveAttribute("aria-activedescendant"));
+
+        fireEvent.change(input, { target: { value: typed } });
+        await waitFor(() => expect(screen.queryByRole("progressbar")).not.toBeInTheDocument());
+        const beta = Array.from(screen.getByRole("listbox").querySelectorAll('[role="option"]')).find(
+            (option) => option.textContent === "Beta",
+        );
+        expect(beta).toHaveAttribute("aria-selected", "true");
+        await waitFor(() => expect(input).toHaveAttribute("aria-activedescendant", beta?.id));
+    });
+
     it("references the option to create a new item", async () => {
         render(
             <SuggestField<string, string>
