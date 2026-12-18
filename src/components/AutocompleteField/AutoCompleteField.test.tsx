@@ -46,7 +46,6 @@ describe("SuggestField", () => {
         const listbox = screen.getByRole("listbox");
         const option = listbox.querySelector('[role="option"]');
         expect(option?.id).toBeTruthy();
-        expect(option?.id).toContain(listbox.id);
     });
 
     it("provides the option ID to a custom item renderer", async () => {
@@ -57,7 +56,13 @@ describe("SuggestField", () => {
                 itemRenderer={(item, _query, modifiers, handleClick) => {
                     ids.push(modifiers.id);
                     return (
-                        <li role="option" id={modifiers.id} aria-selected={modifiers.active} onClick={handleClick}>
+                        <li
+                            key={item}
+                            role="option"
+                            id={modifiers.id}
+                            aria-selected={modifiers.active}
+                            onClick={handleClick}
+                        >
                             {item}
                         </li>
                     );
@@ -79,6 +84,36 @@ describe("SuggestField", () => {
         expect(beta.id).toBeTruthy();
         expect(alpha.id).not.toBe(beta.id);
         expect(ids).toContain(alpha.id);
+    });
+
+    it("references the list of options from the input field", async () => {
+        let resolveSearch!: (items: string[]) => void;
+        render(
+            <SuggestField<string, string>
+                onSearch={() =>
+                    new Promise<string[]>((resolve) => {
+                        resolveSearch = resolve;
+                    })
+                }
+                itemRenderer={(item) => item}
+                itemValueRenderer={(item) => item}
+                itemValueSelector={(item) => item}
+                itemValueString={(item) => item}
+                noResultText="No results"
+            />,
+        );
+
+        const input = screen.getByRole("combobox");
+        act(() => input.focus());
+        await waitFor(() => expect(resolveSearch).toBeDefined());
+        expect(screen.getByRole("progressbar")).toBeInTheDocument();
+        const loadingList = screen.getByRole("listbox");
+        expect(loadingList.id).toBeTruthy();
+        expect(input).toHaveAttribute("aria-controls", loadingList.id);
+
+        await act(async () => resolveSearch(["Alpha"]));
+        await waitFor(() => expect(screen.getByRole("listbox")).toHaveTextContent("Alpha"));
+        expect(input).toHaveAttribute("aria-controls", screen.getByRole("listbox").id);
     });
 
     it("references the active option from the input field", async () => {
@@ -221,7 +256,7 @@ describe("SuggestField", () => {
             <SuggestField<string, string>
                 onSearch={() => ["Alpha"]}
                 itemRenderer={(item, _query, modifiers) => (
-                    <li id={modifiers.id}>
+                    <li key={item} id={modifiers.id}>
                         {item} <button>Details</button>
                     </li>
                 )}
@@ -240,6 +275,7 @@ describe("SuggestField", () => {
         const list = screen.getByRole("list", { name: "Suggestions" });
 
         expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+        expect(input).toHaveAttribute("aria-controls", list.id);
 
         fireEvent.scroll(list);
         expect(onScroll).toHaveBeenCalledTimes(1);

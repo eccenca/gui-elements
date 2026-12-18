@@ -40,6 +40,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
     - `nodeTypes` can be used with React Flow v12, too
 - React Flow handles
     - show the hover colors for valid and invalid connection targets with React Flow v12, too
+- `<SuggestField />`
+    - `aria-controls` of the input field references the list of options. Blueprint's `QueryList` replaced the list ID that was referenced by `Suggest`.
 
 ## [26.3.0] - 2026-12-04
 

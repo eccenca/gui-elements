@@ -2,9 +2,15 @@ import React, { useEffect, useState } from "react";
 import {
     HTMLInputProps as BlueprintHTMLInputProps,
     InputGroupProps as BlueprintInputGroupProps,
+    Menu as BlueprintMenu,
     mergeRefs,
 } from "@blueprintjs/core";
-import { ItemRenderer as BlueprintItemRenderer, Suggest as BlueprintSuggest } from "@blueprintjs/select";
+import {
+    ItemListRenderer as BlueprintItemListRenderer,
+    ItemRenderer as BlueprintItemRenderer,
+    renderFilteredItems,
+    Suggest as BlueprintSuggest,
+} from "@blueprintjs/select";
 
 import { preventReactFlowDragClass } from "../../cmem/react-flow/ReactFlow/constants";
 import { CLASSPREFIX as eccgui } from "../../configuration/constants";
@@ -238,7 +244,10 @@ export function SuggestField<T, UPDATE_VALUE>(props: SuggestFieldProps<T, UPDATE
     const inputRef = React.useRef<HTMLInputElement | null>(null);
     // IDs of the rendered options, by item key
     const optionIds = React.useRef(new Map<string, string>());
-    const createNewItemId = `${React.useId()}-create`;
+    const generatedId = React.useId();
+    const createNewItemId = `${generatedId}-create`;
+    // Blueprint's `Suggest` references a list ID that its `QueryList` overrides, so the list ID is set here for both
+    const listboxId = `${generatedId}-listbox`;
     const activeDescendantFrame = React.useRef<number>();
     useEffect(() => {
         return () => {
@@ -495,6 +504,7 @@ export function SuggestField<T, UPDATE_VALUE>(props: SuggestFieldProps<T, UPDATE
         autoFocus: autoFocus,
         onBlur: handleOnFocusOut,
         onFocus: handleOnFocusIn,
+        "aria-controls": listboxId,
         ...otherProps.inputProps,
         inputRef: mergeRefs(inputRef, otherProps.inputProps?.inputRef),
         title:
@@ -542,6 +552,33 @@ export function SuggestField<T, UPDATE_VALUE>(props: SuggestFieldProps<T, UPDATE
           }
         : {};
 
+    const initialContent = onlyDropdownWithQuery ? null : undefined;
+    const noResults = <MenuItem roleStructure={messageRoleStructure} disabled={true} text={noResultText} />;
+
+    // Like the default list of Blueprint's `QueryList`, but with the list ID that is referenced by the input field
+    const renderItemList: BlueprintItemListRenderer<T> = (listProps) => {
+        if (listLoading) {
+            return (
+                <Menu role="listbox" {...listProps.menuProps} id={listboxId}>
+                    <MenuItem disabled={true} text={<Spinner position={"inline"} />} />
+                </Menu>
+            );
+        }
+        const createItemView = listProps.renderCreateItem();
+        const menuContent = renderFilteredItems(listProps, createItemView != null ? null : noResults, initialContent);
+        if (menuContent == null && createItemView == null) {
+            return null;
+        }
+        const createFirst = createNewItemPosition === "first";
+        return (
+            <BlueprintMenu role="listbox" {...listProps.menuProps} id={listboxId} ulRef={listProps.itemsParentRef}>
+                {createFirst && createItemView}
+                {menuContent}
+                {!createFirst && createItemView}
+            </BlueprintMenu>
+        );
+    };
+
     const handleMenuScroll = React.useCallback(
         async (event: React.UIEvent<HTMLElement>) => {
             const menu = event.currentTarget;
@@ -585,11 +622,11 @@ export function SuggestField<T, UPDATE_VALUE>(props: SuggestFieldProps<T, UPDATE
             disabled={disabled}
             // Need to display error messages in list
             items={requestError ? [requestError as unknown as T] : filtered}
-            initialContent={onlyDropdownWithQuery ? null : undefined}
+            initialContent={initialContent}
             inputValueRenderer={selectedItem !== undefined ? itemValueRenderer : () => ""}
             itemRenderer={requestError ? requestErrorRenderer : optionRenderer}
             itemsEqual={areEqualItems}
-            noResults={<MenuItem roleStructure={messageRoleStructure} disabled={true} text={noResultText} />}
+            noResults={noResults}
             onItemSelect={onSelectionChange}
             onActiveItemChange={handleActiveItemChange}
             onQueryChange={updateQuery}
@@ -609,15 +646,7 @@ export function SuggestField<T, UPDATE_VALUE>(props: SuggestFieldProps<T, UPDATE
             fill={fill}
             {...createNewItemProps}
             inputProps={updatedInputProps}
-            itemListRenderer={
-                listLoading
-                    ? () => (
-                          <Menu role="listbox" {...menuProps}>
-                              <MenuItem disabled={true} text={<Spinner position={"inline"} />} />
-                          </Menu>
-                      )
-                    : undefined
-            }
+            itemListRenderer={renderItemList}
         />
     );
 }
