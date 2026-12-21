@@ -19,11 +19,18 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
     - accepts `tooltip` and `tooltipProps` for the default target. The tooltip content is also connected as accessible description.
 - `selectOptionProps()`
     - returns the props for a `<MenuItem />` rendered as option by the `itemRenderer` of `<Select />`, e.g. `role`, `id`, `aria-selected` and the handlers. It can be used for the option of `createNewItemRenderer`, too.
+- `<SuggestField />`
+    - provides the option ID as `modifiers.id` to `itemRenderer` and `createNewItem.itemRenderer`. Set it on the element with the `option` role.
+    - the input field references the active option via `aria-activedescendant`, so screen readers announce it while the focus stays in the input field.
+    - accepts `menuProps` for the list of options, e.g. `role: "list"` if the options contain interactive content. The messages for loading and no results adapt to that role.
 
 ### Changes
 
 - `<Icon />`
     - the canonical icons are imported from `@carbon/icons-react` instead of `@carbon/react/icons`, so bundlers of the ESM build include only the used icons
+- `<SuggestField />`
+    - the default options and the options of `suggestFieldUtils.createNewItemRendererFactory` set `role="option"`, the ID and `aria-selected` on the same element, `aria-selected` follows the active option. Check tests that query the options by role or ID.
+    - the `handleClick` parameter of `itemRenderer` is typed as `(event?: React.MouseEvent<HTMLElement>) => void`, and `onChange` to return `void` instead of `any`.
 
 ### Deprecated
 
@@ -42,6 +49,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
     - the placeholder target is only focusable like the target of the actual tooltip, i.e. not with `openOnTargetFocus={false}` or a click interaction, and it keeps the `tabIndex` of the target element
 - React Flow handles
     - show the hover colors for valid and invalid connection targets with React Flow v12, too
+- `<SuggestField />`
+    - `aria-controls` of the input field references the list of options. Blueprint's `QueryList` replaced the list ID that was referenced by `Suggest`.
 
 ## [26.3.0] - 2026-12-04
 
