@@ -111,4 +111,52 @@ describe("Tooltip", () => {
         );
         expect(document.querySelectorAll(`.${eccgui}-intent--accent`)).toHaveLength(1);
     });
+
+    describe("focusability of the placeholder target", () => {
+        const placeholderTarget = (container: HTMLElement) =>
+            container.getElementsByClassName(`${eccgui}-tooltip__wrapper--placeholder`)[0].children[0];
+
+        it("is focusable by default, like the target of the actual tooltip", () => {
+            const { container } = render(
+                <Tooltip content="text tooltip">
+                    <span>target</span>
+                </Tooltip>,
+            );
+            expect(placeholderTarget(container)).toHaveAttribute("tabindex", "0");
+        });
+        it("is not focusable with `openOnTargetFocus={false}`", () => {
+            const { container } = render(
+                <Tooltip content="text tooltip" openOnTargetFocus={false}>
+                    <span>target</span>
+                </Tooltip>,
+            );
+            expect(placeholderTarget(container)).not.toHaveAttribute("tabindex");
+        });
+        it("is not focusable for a click interaction", () => {
+            const { container } = render(
+                <Tooltip content="text tooltip" interactionKind="click">
+                    <span>target</span>
+                </Tooltip>,
+            );
+            expect(placeholderTarget(container)).not.toHaveAttribute("tabindex");
+        });
+        it("keeps the tab index of the target", () => {
+            const { container } = render(
+                <Tooltip content="text tooltip">
+                    <span tabIndex={-1}>target</span>
+                </Tooltip>,
+            );
+            expect(placeholderTarget(container)).toHaveAttribute("tabindex", "-1");
+        });
+        it("keeps the same tab index after the placeholder is replaced", async () => {
+            const { container } = render(
+                <Tooltip content="text tooltip" openOnTargetFocus={false}>
+                    <span>target</span>
+                </Tooltip>,
+            );
+            fireEvent.mouseEnter(container.getElementsByClassName(`${eccgui}-tooltip__wrapper--placeholder`)[0]);
+            await waitFor(() => checkForPlaceholderClass(container, 0));
+            expect(screen.getByText("target")).not.toHaveAttribute("tabindex");
+        });
+    });
 });

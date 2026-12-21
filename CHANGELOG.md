@@ -35,6 +35,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
     - `nodeTypes` can be used with React Flow v12, too
 - `<NodeTools />`
     - `menuFunctionsCallback` is typed to return `void` instead of `any`, its return value was never used
+- `<Tooltip />`
+    - the placeholder target is only focusable like the target of the actual tooltip, i.e. not with `openOnTargetFocus={false}` or a click interaction, and it keeps the `tabIndex` of the target element
 - React Flow handles
     - show the hover colors for valid and invalid connection targets with React Flow v12, too
 

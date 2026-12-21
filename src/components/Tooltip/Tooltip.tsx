@@ -135,7 +135,7 @@ export const Tooltip = ({
         return () => {};
     }, [!!placeholderRef.current]);
 
-    const refocus = React.useCallback((node: any) => {
+    const refocus = React.useCallback((node: BlueprintTooltip | null) => {
         if (eventMemory.current && node) {
             // we do not have a `targetRef` here, so we need to workaround it
             // const target = node.targetRef.current.children[0];
@@ -169,6 +169,13 @@ export const Tooltip = ({
         if (!childTarget) {
             return null;
         }
+        // The target is only focusable like the target of the actual tooltip, see Blueprint's `Popover`.
+        const { openOnTargetFocus = true, interactionKind = "hover-target" } = otherTooltipProps;
+        const isContentEmpty = content == null || (typeof content === "string" && content.trim() === "");
+        const targetTabIndex =
+            !isContentEmpty && openOnTargetFocus && (interactionKind === "hover" || interactionKind === "hover-target")
+                ? 0
+                : undefined;
         return React.createElement(
             PlaceholderElement,
             {
@@ -180,7 +187,7 @@ export const Tooltip = ({
                 ...childTarget.props,
                 className:
                     childTarget.props.className ?? "" + (otherTooltipProps.fill ? ` ${BlueprintClasses.FILL}` : ""),
-                tabIndex: 0,
+                tabIndex: childTarget.props.tabIndex ?? targetTabIndex,
             }),
         );
     };
