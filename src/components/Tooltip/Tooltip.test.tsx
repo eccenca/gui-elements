@@ -1,5 +1,5 @@
 import React from "react";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import "@testing-library/jest-dom";
@@ -157,6 +157,68 @@ describe("Tooltip", () => {
             fireEvent.mouseEnter(container.getElementsByClassName(`${eccgui}-tooltip__wrapper--placeholder`)[0]);
             await waitFor(() => checkForPlaceholderClass(container, 0));
             expect(screen.getByText("target")).not.toHaveAttribute("tabindex");
+        });
+    });
+
+    describe("cancelling the placeholder swap", () => {
+        const placeholderElement = (container: HTMLElement) =>
+            container.getElementsByClassName(`${eccgui}-tooltip__wrapper--placeholder`)[0];
+        // longer than the default delay of 100ms before the placeholder is swapped
+        const waitLongerThanSwapDelay = () =>
+            act(async () => {
+                await new Promise((resolve) => setTimeout(resolve, 200));
+            });
+
+        it.each([
+            ["a focusable target with an element child", {}, <b key="child">target</b>],
+            ["a target with a text child", {}, "target"],
+            ["a target with `openOnTargetFocus={false}`", { openOnTargetFocus: false }, <b key="child">target</b>],
+            ["a target with a click interaction", { interactionKind: "click" as const }, <b key="child">target</b>],
+        ])("keeps the placeholder after a brief hover over %s", async (_description, props, child) => {
+            const { container } = render(
+                <Tooltip content="text tooltip" {...props}>
+                    <span>{child}</span>
+                </Tooltip>,
+            );
+            fireEvent.mouseEnter(placeholderElement(container));
+            fireEvent.mouseLeave(placeholderElement(container));
+            await waitLongerThanSwapDelay();
+            checkForPlaceholderClass(container, 1);
+        });
+        it("keeps the placeholder if the focus leaves it before the delay is over", async () => {
+            const { container } = render(
+                <Tooltip content="text tooltip" openOnTargetFocus={false}>
+                    <span>
+                        <button>inner</button>
+                    </span>
+                </Tooltip>,
+            );
+            fireEvent.focusIn(screen.getByRole("button", { name: "inner" }));
+            fireEvent.focusOut(screen.getByRole("button", { name: "inner" }));
+            await waitLongerThanSwapDelay();
+            checkForPlaceholderClass(container, 1);
+        });
+        it("swaps the placeholder if the cursor stays on it", async () => {
+            const { container } = render(
+                <Tooltip content="text tooltip" openOnTargetFocus={false}>
+                    <span>target</span>
+                </Tooltip>,
+            );
+            fireEvent.mouseEnter(placeholderElement(container));
+            await waitLongerThanSwapDelay();
+            checkForPlaceholderClass(container, 0);
+        });
+        it("swaps the placeholder after a cancelled hover on the next hover", async () => {
+            const { container } = render(
+                <Tooltip content="text tooltip" openOnTargetFocus={false}>
+                    <span>target</span>
+                </Tooltip>,
+            );
+            fireEvent.mouseEnter(placeholderElement(container));
+            fireEvent.mouseLeave(placeholderElement(container));
+            fireEvent.mouseEnter(placeholderElement(container));
+            await waitLongerThanSwapDelay();
+            checkForPlaceholderClass(container, 0);
         });
     });
 });

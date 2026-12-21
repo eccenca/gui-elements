@@ -95,6 +95,7 @@ export const Tooltip = ({
 
     React.useEffect(() => {
         if (placeholderRef.current !== null) {
+            const placeholderElement = placeholderRef.current as HTMLElement;
             const swap = (ev: MouseEvent | globalThis.FocusEvent) => {
                 if (swapDelay.current) {
                     clearTimeout(swapDelay.current);
@@ -106,30 +107,28 @@ export const Tooltip = ({
                     searchId.current = Date.now().toString(16) + Math.random().toString(16).slice(2);
                     setPlaceholder(false);
                 }, swapDelayTime);
-                if (placeholderRef.current !== null) {
-                    const eventType = ev.type === "focusin" ? "focusout" : "mouseleave";
-                    const innerFocusTarget = (placeholderRef.current as HTMLElement).querySelector("[tabindex='0']")
-                        ?.children[0];
-                    if (innerFocusTarget) {
-                        (innerFocusTarget as HTMLElement).addEventListener(eventType, () => {
-                            if (
-                                (eventType === "focusout" && eventMemory.current === "afterfocus") ||
-                                (eventType === "mouseleave" && eventMemory.current === "afterhover")
-                            ) {
-                                eventMemory.current = null;
-                            }
-                            clearTimeout(swapDelay.current as NodeJS.Timeout);
-                        });
-                    }
-                }
+                // The swap is cancelled if the cursor or the focus leaves the placeholder before the delay is over.
+                // The listener is set on the placeholder itself, so it works for targets that are not focusable, too.
+                const cancelEventType = ev.type === "focusin" ? "focusout" : "mouseleave";
+                placeholderElement.addEventListener(
+                    cancelEventType,
+                    () => {
+                        if (
+                            (cancelEventType === "focusout" && eventMemory.current === "afterfocus") ||
+                            (cancelEventType === "mouseleave" && eventMemory.current === "afterhover")
+                        ) {
+                            eventMemory.current = null;
+                        }
+                        clearTimeout(swapDelay.current as NodeJS.Timeout);
+                    },
+                    { once: true },
+                );
             };
-            (placeholderRef.current as HTMLElement).addEventListener("mouseenter", swap);
-            (placeholderRef.current as HTMLElement).addEventListener("focusin", swap);
+            placeholderElement.addEventListener("mouseenter", swap);
+            placeholderElement.addEventListener("focusin", swap);
             return () => {
-                if (placeholderRef.current) {
-                    (placeholderRef.current as HTMLElement).removeEventListener("mouseenter", swap);
-                    (placeholderRef.current as HTMLElement).removeEventListener("focusin", swap);
-                }
+                placeholderElement.removeEventListener("mouseenter", swap);
+                placeholderElement.removeEventListener("focusin", swap);
             };
         }
         return () => {};
