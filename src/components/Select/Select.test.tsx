@@ -724,6 +724,31 @@ describe("Select tooltip", () => {
         await waitFor(() => expect(document.querySelector(".eccgui-tooltip__content")).toHaveTextContent("not equal"));
     });
 
+    it.each([true, false])("hides the tooltip while the list is open (filterable: %s)", async (filterable) => {
+        const user = userEvent.setup();
+        renderSelect({ filterable, tooltipProps: { isOpen: true } });
+        const tooltipContent = () => document.querySelector(".eccgui-tooltip__content");
+        await waitFor(() => expect(tooltipContent()).toHaveTextContent("not equal"));
+
+        await user.click(screen.getByTestId("select_toggler"));
+        expect(await screen.findByRole("listbox")).toBeInTheDocument();
+        await waitFor(() => expect(tooltipContent()).not.toBeInTheDocument());
+
+        await user.keyboard("{Escape}");
+        await waitFor(() => expect(screen.queryByRole("listbox")).not.toBeInTheDocument());
+        await waitFor(() => expect(tooltipContent()).toHaveTextContent("not equal"));
+    });
+
+    it("keeps the tooltip disabled by `tooltipProps` after the list was closed", async () => {
+        const user = userEvent.setup();
+        renderSelect({ filterable: false, tooltipProps: { isOpen: true, disabled: true } });
+        await user.click(screen.getByTestId("select_toggler"));
+        expect(await screen.findByRole("listbox")).toBeInTheDocument();
+        await user.keyboard("{Escape}");
+        await waitFor(() => expect(screen.queryByRole("listbox")).not.toBeInTheDocument());
+        expect(document.querySelector(".eccgui-tooltip__content")).not.toBeInTheDocument();
+    });
+
     it("shows the tooltip of the non-filterable target on hover", async () => {
         renderSelect({ filterable: false });
         await userEvent.hover(screen.getByTestId("select_toggler"));

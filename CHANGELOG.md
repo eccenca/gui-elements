@@ -14,7 +14,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
     - accepts `clearButtonAriaLabel` to name the clear button.
 - `<Select />`
     - accepts `intent` for the default target, displayed like the intent states of `<TextField />`, including `edited` and `removed`.
-    - accepts `tooltip` and `tooltipProps` for the default target. The tooltip content is also connected as accessible description.
+    - accepts `tooltip` and `tooltipProps` for the default target. The tooltip content is also connected as accessible description. The tooltip is hidden while the list is open.
 - `selectOptionProps()`
     - returns the props for a `<MenuItem />` rendered as option by the `itemRenderer` of `<Select />`, e.g. `role`, `id`, `aria-selected` and the handlers. It can be used for the option of `createNewItemRenderer`, too.
 
