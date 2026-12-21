@@ -221,4 +221,55 @@ describe("Tooltip", () => {
             checkForPlaceholderClass(container, 0);
         });
     });
+
+    describe("keeping the focus", () => {
+        const waitLongerThanSwapDelay = () =>
+            act(async () => {
+                await new Promise((resolve) => setTimeout(resolve, 200));
+            });
+
+        it.each([
+            ["`openOnTargetFocus={false}`", { openOnTargetFocus: false }],
+            ["a click interaction", { interactionKind: "click" as const }],
+        ])("does not swap the placeholder on focus inside a target with %s", async (_description, props) => {
+            const user = userEvent.setup();
+            const { container } = render(
+                <>
+                    <button>before</button>
+                    <Tooltip content="text tooltip" {...props}>
+                        <span>
+                            <button>inner</button>
+                        </span>
+                    </Tooltip>
+                    <button>after</button>
+                </>,
+            );
+            await user.click(screen.getByRole("button", { name: "before" }));
+            await user.tab();
+            expect(screen.getByRole("button", { name: "inner" })).toHaveFocus();
+            await waitLongerThanSwapDelay();
+            // a swap would re-mount the target and the focused element inside it
+            checkForPlaceholderClass(container, 1);
+            expect(screen.getByRole("button", { name: "inner" })).toHaveFocus();
+            await user.tab();
+            expect(screen.getByRole("button", { name: "after" })).toHaveFocus();
+        });
+        it("keeps the focus on a focusable target when the placeholder is swapped", async () => {
+            const user = userEvent.setup();
+            const { container } = render(
+                <>
+                    <button>before</button>
+                    <Tooltip content="text tooltip">
+                        <span>target</span>
+                    </Tooltip>
+                </>,
+            );
+            await user.click(screen.getByRole("button", { name: "before" }));
+            await user.tab();
+            expect(screen.getByText("target")).toHaveFocus();
+            await waitLongerThanSwapDelay();
+            checkForPlaceholderClass(container, 0);
+            expect(screen.getByText("target")).toHaveFocus();
+        });
+    });
 });

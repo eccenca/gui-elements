@@ -93,6 +93,12 @@ export const Tooltip = ({
         (className ? " " + className : "") +
         (addIndicator === true ? " " + BlueprintClasses.TOOLTIP_INDICATOR : "");
 
+    // Whether the actual tooltip opens if its target gets the focus, see Blueprint's `Popover`.
+    const { openOnTargetFocus = true, interactionKind = "hover-target" } = otherTooltipProps;
+    const isContentEmpty = content == null || (typeof content === "string" && content.trim() === "");
+    const opensOnTargetFocus =
+        !isContentEmpty && openOnTargetFocus && (interactionKind === "hover" || interactionKind === "hover-target");
+
     React.useEffect(() => {
         if (placeholderRef.current !== null) {
             const placeholderElement = placeholderRef.current as HTMLElement;
@@ -125,14 +131,18 @@ export const Tooltip = ({
                 );
             };
             placeholderElement.addEventListener("mouseenter", swap);
-            placeholderElement.addEventListener("focusin", swap);
+            // The swap re-mounts the target, so the focus would be lost on a focused element inside it.
+            // It is only swapped on focus if the actual tooltip is opened by the focus, the target itself gets it then.
+            if (opensOnTargetFocus) {
+                placeholderElement.addEventListener("focusin", swap);
+            }
             return () => {
                 placeholderElement.removeEventListener("mouseenter", swap);
                 placeholderElement.removeEventListener("focusin", swap);
             };
         }
         return () => {};
-    }, [!!placeholderRef.current]);
+    }, [!!placeholderRef.current, opensOnTargetFocus]);
 
     const refocus = React.useCallback((node: BlueprintTooltip | null) => {
         if (eventMemory.current && node) {
@@ -169,12 +179,7 @@ export const Tooltip = ({
             return null;
         }
         // The target is only focusable like the target of the actual tooltip, see Blueprint's `Popover`.
-        const { openOnTargetFocus = true, interactionKind = "hover-target" } = otherTooltipProps;
-        const isContentEmpty = content == null || (typeof content === "string" && content.trim() === "");
-        const targetTabIndex =
-            !isContentEmpty && openOnTargetFocus && (interactionKind === "hover" || interactionKind === "hover-target")
-                ? 0
-                : undefined;
+        const targetTabIndex = opensOnTargetFocus ? 0 : undefined;
         return React.createElement(
             PlaceholderElement,
             {
