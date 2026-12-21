@@ -33,6 +33,7 @@ export * from "./ProgressBar";
 export * from "./PropertyValuePair";
 export * from "./RadioButton/RadioButton";
 export * from "./Select/Select";
+export * from "./Select/selectOptionProps";
 export * from "./Separation/Divider";
 export * from "./Separation/Spacing";
 export * from "./Skeleton/Skeleton";
