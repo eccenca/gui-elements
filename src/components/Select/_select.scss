@@ -1,4 +1,5 @@
 @use "sass:list";
+@use "sass:map";
 @import "~@blueprintjs/select/src/components/select/select";
 
 .#{$ns}-select-popover {
@@ -48,48 +49,78 @@ $eccgui-map-select-target-intents: (
     ),
 );
 
+// Border colors of all intent states, they are dimmed for a disabled target
+$eccgui-map-select-target-intent-borders: (
+    "info": $eccgui-color-info-text,
+    "neutral": $eccgui-color-workspace-text,
+    "edited": $eccgui-color-info-text,
+    "removed": $eccgui-color-danger-text,
+);
+
+@each $each-intent, $each-color in $eccgui-map-select-target-intents {
+    $eccgui-map-select-target-intent-borders: map.merge(
+        $eccgui-map-select-target-intent-borders,
+        (
+            $each-intent: eccgui-color-var(list.nth($each-color, 1), list.nth($each-color, 2), "900"),
+        )
+    );
+}
+
 .#{$eccgui}-select__target.#{$ns}-button.#{$ns}-outlined {
-    &[class*="#{$eccgui}-intent--"] {
-        animation-duration: 1s;
-        animation-delay: 0.5s;
-    }
-
-    @each $each-intent, $each-color in $eccgui-map-select-target-intents {
-        $group: list.nth($each-color, 1);
-        $tint: list.nth($each-color, 2);
-
+    @each $each-intent, $each-color in $eccgui-map-select-target-intent-borders {
         &.#{$eccgui}-intent--#{$each-intent} {
-            --#{$eccgui}-a11y-outline-color: #{eccgui-color-var($group, $tint, "900")};
+            border-color: $each-color;
 
-            background-color: eccgui-color-var($group, $tint, "100");
-            border-color: eccgui-color-var($group, $tint, "900");
-            animation-name: intent-state-flash-#{$each-intent};
+            &:disabled,
+            &.#{$ns}-disabled {
+                border-color: eccgui-color-rgba($each-color, $eccgui-opacity-disabled);
+            }
         }
     }
 
-    &.#{$eccgui}-intent--info {
-        --#{$eccgui}-a11y-outline-color: #{$eccgui-color-info-text};
-
-        border-color: $eccgui-color-info-text;
+    &.#{$eccgui}-intent--removed .#{$ns}-button-text {
+        text-decoration: line-through eccgui-color-rgba($eccgui-color-danger-text, $eccgui-opacity-disabled) 2px;
     }
 
-    &.#{$eccgui}-intent--neutral {
-        border-color: $eccgui-color-workspace-text;
-    }
+    // Background, its hover and active states, flash animation and colored text are only used for an enabled target.
+    // A disabled target keeps the default look of a disabled button, only the border shows the intent dimmed.
+    &:not(:disabled):not(.#{$ns}-disabled) {
+        &[class*="#{$eccgui}-intent--"] {
+            animation-duration: 1s;
+            animation-delay: 0.5s;
+        }
 
-    &.#{$eccgui}-intent--edited {
-        border-color: $eccgui-color-info-text;
+        @each $each-intent, $each-color in $eccgui-map-select-target-intents {
+            $group: list.nth($each-color, 1);
+            $tint: list.nth($each-color, 2);
 
-        .#{$ns}-button-text {
+            &.#{$eccgui}-intent--#{$each-intent} {
+                --#{$eccgui}-a11y-outline-color: #{eccgui-color-var($group, $tint, "900")};
+
+                background-color: eccgui-color-var($group, $tint, "100");
+                animation-name: intent-state-flash-#{$each-intent};
+
+                &:hover {
+                    background-color: eccgui-color-var($group, $tint, "200");
+                }
+
+                &:active,
+                &.#{$ns}-active {
+                    background-color: eccgui-color-var($group, $tint, "300");
+                }
+            }
+        }
+
+        &.#{$eccgui}-intent--info {
+            --#{$eccgui}-a11y-outline-color: #{$eccgui-color-info-text};
+        }
+
+        &.#{$eccgui}-intent--edited .#{$ns}-button-text {
             color: $eccgui-color-info-text;
         }
-    }
 
-    &.#{$eccgui}-intent--removed {
-        border-color: $eccgui-color-danger-text;
-
-        .#{$ns}-button-text {
-            text-decoration: line-through $eccgui-color-danger-text 2px;
+        &.#{$eccgui}-intent--removed .#{$ns}-button-text {
+            text-decoration-color: $eccgui-color-danger-text;
         }
     }
 }
