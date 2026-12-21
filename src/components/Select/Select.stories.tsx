@@ -17,6 +17,9 @@ export default {
         rightIcon: {
             ...helpersArgTypes.exampleIcon,
         },
+        intent: {
+            ...helpersArgTypes.exampleIntent,
+        },
     },
 } as Meta<typeof Select>;
 
@@ -126,6 +129,26 @@ ControlledTargetNotFilterable.args = {
     filterable: false,
     children: <Tag>Controlled select target</Tag>,
     onActiveItemChange: fn(),
+};
+
+/**
+ * The default target displays the `intent` states like a `TextField`.
+ * `edited` and `removed` visualize changed and removed values, e.g. in forms that show pending changes.
+ * The intent is not applied to custom `children` used as target.
+ */
+export const IntentStates: StoryFn<typeof Select> = (args) => (
+    <>
+        {(["edited", "removed", "danger"] as const).map((intent) => (
+            <FieldItem key={intent} labelProps={{ text: `Intent: ${intent}` }}>
+                <Select {...args} intent={intent} />
+            </FieldItem>
+        ))}
+    </>
+);
+IntentStates.args = {
+    ...Default.args,
+    filterable: false,
+    text: "Selected value",
 };
 
 /**

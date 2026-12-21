@@ -1,3 +1,4 @@
+@use "sass:list";
 @import "~@blueprintjs/select/src/components/select/select";
 
 .#{$ns}-select-popover {
@@ -20,5 +21,75 @@
 
     .#{$eccgui}-button {
         max-width: 100%;
+    }
+}
+
+// Intent states of the default target, displayed like the intent states of `TextField`
+$eccgui-map-select-target-intents: (
+    "primary": (
+        "identity",
+        "brand",
+    ),
+    "success": (
+        "semantic",
+        "success",
+    ),
+    "warning": (
+        "semantic",
+        "warning",
+    ),
+    "danger": (
+        "semantic",
+        "danger",
+    ),
+    "accent": (
+        "identity",
+        "accent",
+    ),
+);
+
+.#{$eccgui}-select__target.#{$ns}-button.#{$ns}-outlined {
+    &[class*="#{$eccgui}-intent--"] {
+        animation-duration: 1s;
+        animation-delay: 0.5s;
+    }
+
+    @each $each-intent, $each-color in $eccgui-map-select-target-intents {
+        $group: list.nth($each-color, 1);
+        $tint: list.nth($each-color, 2);
+
+        &.#{$eccgui}-intent--#{$each-intent} {
+            --#{$eccgui}-a11y-outline-color: #{eccgui-color-var($group, $tint, "900")};
+
+            background-color: eccgui-color-var($group, $tint, "100");
+            border-color: eccgui-color-var($group, $tint, "900");
+            animation-name: intent-state-flash-#{$each-intent};
+        }
+    }
+
+    &.#{$eccgui}-intent--info {
+        --#{$eccgui}-a11y-outline-color: #{$eccgui-color-info-text};
+
+        border-color: $eccgui-color-info-text;
+    }
+
+    &.#{$eccgui}-intent--neutral {
+        border-color: $eccgui-color-workspace-text;
+    }
+
+    &.#{$eccgui}-intent--edited {
+        border-color: $eccgui-color-info-text;
+
+        .#{$ns}-button-text {
+            color: $eccgui-color-info-text;
+        }
+    }
+
+    &.#{$eccgui}-intent--removed {
+        border-color: $eccgui-color-danger-text;
+
+        .#{$ns}-button-text {
+            text-decoration: line-through $eccgui-color-danger-text 2px;
+        }
     }
 }

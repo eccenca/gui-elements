@@ -12,6 +12,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
     - forwards action `aria-label` and `aria-pressed` to its buttons.
 - `<SearchField />`
     - accepts `clearButtonAriaLabel` to name the clear button.
+- `<Select />`
+    - accepts `intent` for the default target, displayed like the intent states of `<TextField />`, including `edited` and `removed`.
 
 ### Changes
 
