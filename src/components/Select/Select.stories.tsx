@@ -4,7 +4,7 @@ import { Meta, StoryFn } from "@storybook/react";
 import { fn } from "storybook/test";
 
 import { helpersArgTypes } from "../../../.storybook/helpers";
-import { Button, Depiction, FieldItem, MenuItem, Select, Tag } from "../../index";
+import { Button, Depiction, FieldItem, MenuItem, Select, selectOptionProps, Tag } from "../../index";
 import { FullExample as DepictionExample } from "../Depiction/stories/Depiction.stories";
 
 export default {
@@ -38,20 +38,9 @@ Default.args = {
         .map((item) => {
             return { label: item };
         }),
-    itemRenderer: (item, { handleClick, handleFocus, id, modifiers }) => (
-        <MenuItem
-            key={item.label}
-            id={id}
-            text={item.label}
-            title={item.label}
-            onClick={handleClick}
-            onFocus={handleFocus}
-            active={modifiers.active}
-            aria-selected={modifiers.active}
-            role="option"
-            roleStructure="none"
-            tabIndex={-1}
-        />
+    // `selectOptionProps` sets the props that are needed for an option, e.g. `role`, `id` and `aria-selected`.
+    itemRenderer: (item, itemProps) => (
+        <MenuItem key={item.label} text={item.label} title={item.label} {...selectOptionProps(itemProps)} />
     ),
     fill: true,
 };
@@ -212,33 +201,16 @@ export const CreatingItems: StoryFn<typeof Select> = () => {
                     ...(createActive ? { "aria-activedescendant": canCreate ? createOptionId : undefined } : {}),
                 }}
                 itemPredicate={(search, item) => item.toLowerCase().includes(search.toLowerCase())}
-                itemRenderer={(item, { id, handleClick, handleFocus, modifiers }) => (
-                    <MenuItem
-                        key={item}
-                        id={id}
-                        text={item}
-                        role="option"
-                        roleStructure="none"
-                        active={modifiers.active}
-                        aria-selected={modifiers.active}
-                        tabIndex={-1}
-                        onFocus={handleFocus}
-                        onClick={handleClick}
-                    />
+                itemRenderer={(item, itemProps) => (
+                    <MenuItem key={item} text={item} {...selectOptionProps(itemProps)} />
                 )}
                 // Offer custom values only when the query matches the allowed tag format.
                 createNewItemFromQuery={canCreate ? (value) => (isLanguageTag(value) ? value : []) : undefined}
                 createNewItemRenderer={(value, active, handleClick) =>
                     isLanguageTag(value) ? (
                         <MenuItem
-                            id={createOptionId}
                             text={`Use language tag "${value}"`}
-                            role="option"
-                            roleStructure="none"
-                            active={active}
-                            aria-selected={active}
-                            tabIndex={-1}
-                            onClick={handleClick}
+                            {...selectOptionProps({ id: createOptionId, modifiers: { active }, handleClick })}
                         />
                     ) : undefined
                 }

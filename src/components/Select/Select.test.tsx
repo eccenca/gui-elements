@@ -9,6 +9,7 @@ import MenuItem from "../Menu/MenuItem";
 
 import Select from "./Select";
 import { Default } from "./Select.stories";
+import { selectOptionProps } from "./selectOptionProps";
 
 jest.mock("../Depiction/stories/Depiction.stories", () => ({ FullExample: { args: {} } }));
 
@@ -739,5 +740,55 @@ describe("Select tooltip", () => {
         );
         expect(screen.getByRole("button", { name: "Custom target" })).not.toHaveAccessibleDescription();
         expect(screen.queryByText("not equal")).not.toBeInTheDocument();
+    });
+});
+
+describe("selectOptionProps", () => {
+    it("returns the props of an option from the item renderer props", () => {
+        const handleClick = jest.fn();
+        const handleFocus = jest.fn();
+        expect(
+            selectOptionProps({
+                id: "option-1",
+                modifiers: { active: true, disabled: false, matchesPredicate: true },
+                handleClick,
+                handleFocus,
+            }),
+        ).toEqual({
+            id: "option-1",
+            role: "option",
+            roleStructure: "none",
+            tabIndex: -1,
+            active: true,
+            "aria-selected": true,
+            disabled: false,
+            onClick: handleClick,
+            onFocus: handleFocus,
+        });
+    });
+
+    it("renders selectable options and disabled options", async () => {
+        const onItemSelect = jest.fn();
+        render(
+            <Select<string>
+                items={["English", "German"]}
+                itemDisabled={(item) => item === "German"}
+                itemRenderer={(item, itemProps) => (
+                    <MenuItem key={item} text={item} {...selectOptionProps(itemProps)} />
+                )}
+                onItemSelect={onItemSelect}
+            />,
+        );
+
+        await userEvent.click(screen.getByRole("button"));
+        const english = screen.getByRole("option", { name: "English" });
+        const german = screen.getByRole("option", { name: "German" });
+        expect(english).toHaveAttribute("aria-selected", "true");
+        expect(english).toHaveAttribute("tabindex", "-1");
+        expect(english.id).toBeTruthy();
+        expect(german).toHaveAttribute("aria-disabled", "true");
+
+        await userEvent.click(english);
+        expect(onItemSelect).toHaveBeenCalledWith("English", expect.anything());
     });
 });
