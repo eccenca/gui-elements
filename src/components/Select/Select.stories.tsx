@@ -152,6 +152,20 @@ IntentStates.args = {
 };
 
 /**
+ * The default target can display a `tooltip`, e.g. to explain a selected value that is displayed as symbol.
+ * The tooltip content is also connected as accessible description of the select.
+ */
+export const TargetTooltip = Template.bind({});
+TargetTooltip.args = {
+    ...Default.args,
+    items: [{ label: "=" }, { label: "≠" }],
+    fill: false,
+    filterable: false,
+    text: "≠",
+    tooltip: "not equal",
+};
+
+/**
  * If the selection is not mandatory it is suggested to add an option letting the user reset the select value.
  * `onClearanceHandler` follows the pattern to add a button on the right side of the element.
  * An alternate way would be to add an additional select item to reset the value but this could come with a few usablity issues:

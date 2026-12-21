@@ -677,3 +677,67 @@ describe("Select intent", () => {
         expect(screen.getByRole("button", { name: "Custom target" }).closest(".eccgui-intent--edited")).toBeNull();
     });
 });
+
+describe("Select tooltip", () => {
+    const itemRenderer = Default.args?.itemRenderer;
+    const renderSelect = (props: Partial<React.ComponentProps<typeof Select>> = {}) =>
+        render(
+            <>
+                <FieldItem labelProps={{ text: "Operator" }}>
+                    <Select
+                        items={[{ label: "≠" }]}
+                        itemRenderer={itemRenderer!}
+                        onItemSelect={jest.fn()}
+                        text="≠"
+                        tooltip="not equal"
+                        data-testid="select"
+                        {...props}
+                    />
+                </FieldItem>
+                <button>Next</button>
+            </>,
+        );
+
+    it("describes the non-filterable combobox by the tooltip", () => {
+        renderSelect({ filterable: false });
+        const combobox = screen.getByRole("combobox", { name: "Operator" });
+        expect(combobox).toHaveAccessibleDescription("not equal");
+        expect(combobox).toHaveTextContent("≠");
+    });
+
+    it("describes the filterable default target by the tooltip", () => {
+        renderSelect();
+        expect(screen.getByTestId("select_toggler")).toHaveAccessibleDescription("not equal");
+    });
+
+    it("keeps the non-filterable target out of the Tab order", async () => {
+        renderSelect({ filterable: false });
+        await userEvent.tab();
+        expect(screen.getByRole("combobox", { name: "Operator" })).toHaveFocus();
+        await userEvent.tab();
+        expect(screen.getByRole("button", { name: "Next" })).toHaveFocus();
+    });
+
+    it.each([true, false])("shows the tooltip of the default target (filterable: %s)", async (filterable) => {
+        renderSelect({ filterable, tooltipProps: { isOpen: true } });
+        await waitFor(() => expect(document.querySelector(".eccgui-tooltip__content")).toHaveTextContent("not equal"));
+    });
+
+    it("shows the tooltip of the non-filterable target on hover", async () => {
+        renderSelect({ filterable: false });
+        await userEvent.hover(screen.getByTestId("select_toggler"));
+        await waitFor(() => expect(document.querySelector(".eccgui-tooltip__content")).toHaveTextContent("not equal"), {
+            timeout: 2000,
+        });
+    });
+
+    it("does not apply the tooltip to custom children", () => {
+        render(
+            <Select items={[{ label: "≠" }]} itemRenderer={itemRenderer!} onItemSelect={jest.fn()} tooltip="not equal">
+                <button>Custom target</button>
+            </Select>,
+        );
+        expect(screen.getByRole("button", { name: "Custom target" })).not.toHaveAccessibleDescription();
+        expect(screen.queryByText("not equal")).not.toBeInTheDocument();
+    });
+});

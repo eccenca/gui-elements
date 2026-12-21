@@ -14,6 +14,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
     - accepts `clearButtonAriaLabel` to name the clear button.
 - `<Select />`
     - accepts `intent` for the default target, displayed like the intent states of `<TextField />`, including `edited` and `removed`.
+    - accepts `tooltip` and `tooltipProps` for the default target. The tooltip content is also connected as accessible description.
 
 ### Changes
 
