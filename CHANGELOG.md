@@ -14,6 +14,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
     - accepts `clearButtonAriaLabel` to name the clear button.
 - `<ContextOverlay />`
     - re-exports `PopupKind` for its `popupKind` property, so it does not need to be imported from `@blueprintjs/core`.
+- `<Select />`
+    - accepts `intent` for the default target, displayed like the intent states of `<TextField />`, including `edited` and `removed`.
 
 ### Changes
 

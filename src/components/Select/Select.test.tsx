@@ -628,3 +628,52 @@ describe("non-filterable Select target", () => {
         expect(screen.getByRole("combobox", { name: "Type" })).toHaveTextContent("Value");
     });
 });
+
+describe("Select intent", () => {
+    const itemRenderer = Default.args?.itemRenderer;
+
+    it.each([true, false])("applies the intent to the default target (filterable: %s)", (filterable) => {
+        render(
+            <Select
+                items={[{ label: "English" }]}
+                itemRenderer={itemRenderer!}
+                onItemSelect={jest.fn()}
+                filterable={filterable}
+                text="English"
+                intent="removed"
+                data-testid="select"
+            />,
+        );
+        const target = screen.getByTestId("select_toggler");
+        expect(target).toHaveClass("eccgui-select__target");
+        expect(target).toHaveClass("eccgui-intent--removed");
+        expect(target).toHaveTextContent("English");
+    });
+
+    it("does not add an intent class without intent", () => {
+        render(
+            <Select
+                items={[{ label: "English" }]}
+                itemRenderer={itemRenderer!}
+                onItemSelect={jest.fn()}
+                text="English"
+                data-testid="select"
+            />,
+        );
+        expect(screen.getByTestId("select_toggler").className).not.toMatch(/eccgui-intent--/);
+    });
+
+    it("does not apply the intent to custom children", () => {
+        render(
+            <Select
+                items={[{ label: "English" }]}
+                itemRenderer={itemRenderer!}
+                onItemSelect={jest.fn()}
+                intent="edited"
+            >
+                <button>Custom target</button>
+            </Select>,
+        );
+        expect(screen.getByRole("button", { name: "Custom target" }).closest(".eccgui-intent--edited")).toBeNull();
+    });
+});
