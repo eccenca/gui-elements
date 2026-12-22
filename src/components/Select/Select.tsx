@@ -9,6 +9,7 @@ import { ContextOverlayProps } from "../ContextOverlay";
 import Icon from "../Icon/Icon";
 import { TestableComponent } from "../interfaces";
 import type { TextFieldProps } from "../TextField/TextField";
+import { Tooltip } from "../Tooltip/Tooltip";
 import OverflowText from "../Typography/OverflowText";
 
 export interface SelectProps<T>
@@ -45,6 +46,17 @@ export interface SelectProps<T>
      * This is only applied if the select target is not controlled directly via `children` elements.
      */
     intent?: TextFieldProps["intent"];
+    /**
+     * Tooltip of the default select target, e.g. to explain a selected value that is displayed as symbol.
+     * It is also connected as accessible description, so screen readers announce it, too.
+     * The tooltip is disabled while the list is open, so it does not cover the list.
+     * This is only applied if the select target is not controlled directly via `children` elements.
+     */
+    tooltip?: ButtonProps["tooltip"];
+    /**
+     * Additional properties for the tooltip of the default select target.
+     */
+    tooltipProps?: ButtonProps["tooltipProps"];
     /**
      * Props to spread to `ContextOverlay` that is used to display the dropdown.
      */
@@ -99,6 +111,8 @@ export function Select<T>({
     text,
     placeholder = "Select item ...",
     intent,
+    tooltip,
+    tooltipProps,
     icon,
     rightIcon,
     onClearanceHandler,
@@ -117,6 +131,7 @@ export function Select<T>({
     const tabDestinationRef = React.useRef<HTMLElement | null>(null);
     const tabPressedRef = React.useRef(false);
     const wrapperRef = React.useRef<HTMLDivElement | null>(null);
+    const [isListOpen, setIsListOpen] = React.useState(false);
     const itemIds = React.useRef<Array<{ item: T; id: string }>>([]);
     /** focusable elements of custom `children` that were hidden inside the combobox, with their original attributes */
     const hiddenTargetElements = React.useRef(
@@ -308,6 +323,26 @@ export function Select<T>({
      */
     const defaultTargetId = `defaulttarget_${React.useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
 
+    // The tooltip is only visible on hover, so its content is also connected as description of the focusable element.
+    const tooltipDescriptionId = tooltip && !children ? `${defaultTargetId}_tooltip` : undefined;
+    // The tooltip of the target is disabled while the list is open, otherwise it could cover the list.
+    const targetTooltipProps = {
+        fill: otherSelectProps.fill,
+        ...tooltipProps,
+        disabled: isListOpen || tooltipProps?.disabled,
+    };
+
+    const withTooltip = (element: React.JSX.Element) =>
+        tooltip ? (
+            // The combobox around the target gets the focus, the tooltip target must not be focusable by itself,
+            // so the placeholder is not used, it makes its target focusable.
+            <Tooltip content={tooltip} {...targetTooltipProps} openOnTargetFocus={false} usePlaceholder={false}>
+                {element}
+            </Tooltip>
+        ) : (
+            element
+        );
+
     const defaultTarget = filterable ? (
         <Button
             id={defaultTargetId}
@@ -321,29 +356,34 @@ export function Select<T>({
             rightIcon={defaultRightIcon}
             textClassName={textClassName}
             className={targetClassName}
+            tooltip={tooltip}
+            tooltipProps={targetTooltipProps}
+            aria-describedby={tooltipDescriptionId}
             {...togglerTestIds}
         />
     ) : (
         // The combobox gets focus and the label, so the target only needs the look of a button.
         // Its text stays part of the combobox and is announced as the selected value.
-        <span
-            className={classNames(
-                `${eccgui}-button`,
-                targetClassName,
-                BlueprintClasses.BUTTON,
-                BlueprintClasses.OUTLINED,
-                BlueprintClasses.ALIGN_LEFT,
-                {
-                    [BlueprintClasses.FILL]: otherSelectProps.fill,
-                    [BlueprintClasses.DISABLED]: otherSelectProps.disabled,
-                },
-            )}
-            {...togglerTestIds}
-        >
-            {typeof icon === "string" ? <Icon name={icon} /> : icon}
-            <span className={classNames(BlueprintClasses.BUTTON_TEXT, textClassName)}>{defaultText}</span>
-            {defaultRightIcon}
-        </span>
+        withTooltip(
+            <span
+                className={classNames(
+                    `${eccgui}-button`,
+                    targetClassName,
+                    BlueprintClasses.BUTTON,
+                    BlueprintClasses.OUTLINED,
+                    BlueprintClasses.ALIGN_LEFT,
+                    {
+                        [BlueprintClasses.FILL]: otherSelectProps.fill,
+                        [BlueprintClasses.DISABLED]: otherSelectProps.disabled,
+                    },
+                )}
+                {...togglerTestIds}
+            >
+                {typeof icon === "string" ? <Icon name={icon} /> : icon}
+                <span className={classNames(BlueprintClasses.BUTTON_TEXT, textClassName)}>{defaultText}</span>
+                {defaultRightIcon}
+            </span>,
+        )
     );
 
     // Custom `children` of a filterable select need to manage their accessible name by themselves,
@@ -360,6 +400,7 @@ export function Select<T>({
                 filterable
                     ? undefined
                     : {
+                          "aria-describedby": tooltipDescriptionId,
                           onFocusCapture: (event) => {
                               comboboxRef.current = event.currentTarget;
                               if (
@@ -402,6 +443,7 @@ export function Select<T>({
                     matchTargetWidth: otherSelectProps.fill ?? false,
                     ...contextOverlayProps,
                     onOpening: (node) => {
+                        setIsListOpen(true);
                         if (filterable) {
                             // Blueprint puts aria-controls on the trigger, but focus moves to the search combobox.
                             const input = node.querySelector<HTMLInputElement>('input[role="combobox"]');
@@ -420,6 +462,7 @@ export function Select<T>({
                         contextOverlayProps?.onOpening?.(node);
                     },
                     onClosing: (node) => {
+                        setIsListOpen(false);
                         if (!filterable) {
                             comboboxRef.current?.removeAttribute("aria-activedescendant");
                             const tabDestination = tabDestinationRef.current;
@@ -455,6 +498,12 @@ export function Select<T>({
         </BlueprintSelect>
     );
 
+    const tooltipDescription = tooltipDescriptionId && (
+        <span id={tooltipDescriptionId} hidden>
+            {tooltip}
+        </span>
+    );
+
     const inlineWrapper = !otherSelectProps.fill ? { display: "inline-block" } : {};
 
     return !filterable || wrapperProps || dataTestId || dataTestid ? (
@@ -466,9 +515,13 @@ export function Select<T>({
             {...{ "data-test-id": dataTestId, "data-testid": dataTestid }}
         >
             {selectContent}
+            {tooltipDescription}
         </div>
     ) : (
-        <>{selectContent}</>
+        <>
+            {selectContent}
+            {tooltipDescription}
+        </>
     );
 }
 

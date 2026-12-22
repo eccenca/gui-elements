@@ -9,6 +9,7 @@ import MenuItem from "../Menu/MenuItem";
 
 import Select from "./Select";
 import { Default } from "./Select.stories";
+import { selectOptionProps } from "./selectOptionProps";
 
 jest.mock("../Depiction/stories/Depiction.stories", () => ({ FullExample: { args: {} } }));
 
@@ -675,5 +676,144 @@ describe("Select intent", () => {
             </Select>,
         );
         expect(screen.getByRole("button", { name: "Custom target" }).closest(".eccgui-intent--edited")).toBeNull();
+    });
+});
+
+describe("Select tooltip", () => {
+    const itemRenderer = Default.args?.itemRenderer;
+    const renderSelect = (props: Partial<React.ComponentProps<typeof Select>> = {}) =>
+        render(
+            <>
+                <FieldItem labelProps={{ text: "Operator" }}>
+                    <Select
+                        items={[{ label: "≠" }]}
+                        itemRenderer={itemRenderer!}
+                        onItemSelect={jest.fn()}
+                        text="≠"
+                        tooltip="not equal"
+                        data-testid="select"
+                        {...props}
+                    />
+                </FieldItem>
+                <button>Next</button>
+            </>,
+        );
+
+    it("describes the non-filterable combobox by the tooltip", () => {
+        renderSelect({ filterable: false });
+        const combobox = screen.getByRole("combobox", { name: "Operator" });
+        expect(combobox).toHaveAccessibleDescription("not equal");
+        expect(combobox).toHaveTextContent("≠");
+    });
+
+    it("describes the filterable default target by the tooltip", () => {
+        renderSelect();
+        expect(screen.getByTestId("select_toggler")).toHaveAccessibleDescription("not equal");
+    });
+
+    it("keeps the non-filterable target out of the Tab order", async () => {
+        renderSelect({ filterable: false });
+        await userEvent.tab();
+        expect(screen.getByRole("combobox", { name: "Operator" })).toHaveFocus();
+        await userEvent.tab();
+        expect(screen.getByRole("button", { name: "Next" })).toHaveFocus();
+    });
+
+    it.each([true, false])("shows the tooltip of the default target (filterable: %s)", async (filterable) => {
+        renderSelect({ filterable, tooltipProps: { isOpen: true } });
+        await waitFor(() => expect(document.querySelector(".eccgui-tooltip__content")).toHaveTextContent("not equal"));
+    });
+
+    it.each([true, false])("hides the tooltip while the list is open (filterable: %s)", async (filterable) => {
+        const user = userEvent.setup();
+        renderSelect({ filterable, tooltipProps: { isOpen: true } });
+        const tooltipContent = () => document.querySelector(".eccgui-tooltip__content");
+        await waitFor(() => expect(tooltipContent()).toHaveTextContent("not equal"));
+
+        await user.click(screen.getByTestId("select_toggler"));
+        expect(await screen.findByRole("listbox")).toBeInTheDocument();
+        await waitFor(() => expect(tooltipContent()).not.toBeInTheDocument());
+
+        await user.keyboard("{Escape}");
+        await waitFor(() => expect(screen.queryByRole("listbox")).not.toBeInTheDocument());
+        await waitFor(() => expect(tooltipContent()).toHaveTextContent("not equal"));
+    });
+
+    it("keeps the tooltip disabled by `tooltipProps` after the list was closed", async () => {
+        const user = userEvent.setup();
+        renderSelect({ filterable: false, tooltipProps: { isOpen: true, disabled: true } });
+        await user.click(screen.getByTestId("select_toggler"));
+        expect(await screen.findByRole("listbox")).toBeInTheDocument();
+        await user.keyboard("{Escape}");
+        await waitFor(() => expect(screen.queryByRole("listbox")).not.toBeInTheDocument());
+        expect(document.querySelector(".eccgui-tooltip__content")).not.toBeInTheDocument();
+    });
+
+    it("shows the tooltip of the non-filterable target on hover", async () => {
+        renderSelect({ filterable: false });
+        await userEvent.hover(screen.getByTestId("select_toggler"));
+        await waitFor(() => expect(document.querySelector(".eccgui-tooltip__content")).toHaveTextContent("not equal"), {
+            timeout: 2000,
+        });
+    });
+
+    it("does not apply the tooltip to custom children", () => {
+        render(
+            <Select items={[{ label: "≠" }]} itemRenderer={itemRenderer!} onItemSelect={jest.fn()} tooltip="not equal">
+                <button>Custom target</button>
+            </Select>,
+        );
+        expect(screen.getByRole("button", { name: "Custom target" })).not.toHaveAccessibleDescription();
+        expect(screen.queryByText("not equal")).not.toBeInTheDocument();
+    });
+});
+
+describe("selectOptionProps", () => {
+    it("returns the props of an option from the item renderer props", () => {
+        const handleClick = jest.fn();
+        const handleFocus = jest.fn();
+        expect(
+            selectOptionProps({
+                id: "option-1",
+                modifiers: { active: true, disabled: false, matchesPredicate: true },
+                handleClick,
+                handleFocus,
+            }),
+        ).toEqual({
+            id: "option-1",
+            role: "option",
+            roleStructure: "none",
+            tabIndex: -1,
+            active: true,
+            "aria-selected": true,
+            disabled: false,
+            onClick: handleClick,
+            onFocus: handleFocus,
+        });
+    });
+
+    it("renders selectable options and disabled options", async () => {
+        const onItemSelect = jest.fn();
+        render(
+            <Select<string>
+                items={["English", "German"]}
+                itemDisabled={(item) => item === "German"}
+                itemRenderer={(item, itemProps) => (
+                    <MenuItem key={item} text={item} {...selectOptionProps(itemProps)} />
+                )}
+                onItemSelect={onItemSelect}
+            />,
+        );
+
+        await userEvent.click(screen.getByRole("button"));
+        const english = screen.getByRole("option", { name: "English" });
+        const german = screen.getByRole("option", { name: "German" });
+        expect(english).toHaveAttribute("aria-selected", "true");
+        expect(english).toHaveAttribute("tabindex", "-1");
+        expect(english.id).toBeTruthy();
+        expect(german).toHaveAttribute("aria-disabled", "true");
+
+        await userEvent.click(english);
+        expect(onItemSelect).toHaveBeenCalledWith("English", expect.anything());
     });
 });
