@@ -13,6 +13,8 @@ const checkForPlaceholderClass = (container: HTMLElement, tobe: number) => {
     expect(container.getElementsByClassName(`${eccgui}-tooltip__wrapper--placeholder`).length).toBe(tobe);
 };
 
+const renderOpenTooltip = (tooltip: React.ReactElement) => act(async () => void render(tooltip));
+
 const defaultSwapPlaceholderDelay = 100;
 const passSwapPlaceholderDelay = () => act(() => jest.advanceTimersByTime(defaultSwapPlaceholderDelay * 2));
 
@@ -98,16 +100,16 @@ describe("Tooltip", () => {
         });
         expect(await screen.findByText(TooltipStory.args.content as string)).toBeVisible();
     });
-    it("should not apply the accent intent class when intent is undefined", () => {
-        render(
+    it("should not apply the accent intent class when intent is undefined", async () => {
+        await renderOpenTooltip(
             <Tooltip {...TooltipStory.args} isOpen intent={undefined}>
                 <span>target</span>
             </Tooltip>,
         );
         expect(document.querySelectorAll(`.${eccgui}-intent--accent`)).toHaveLength(0);
     });
-    it("should apply the accent intent class for the custom accent intent", () => {
-        render(
+    it("should apply the accent intent class for the custom accent intent", async () => {
+        await renderOpenTooltip(
             <Tooltip {...TooltipStory.args} isOpen intent="accent">
                 <span>target</span>
             </Tooltip>,
