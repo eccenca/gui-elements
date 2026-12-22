@@ -12,6 +12,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
     - forwards action `aria-label` and `aria-pressed` to its buttons.
 - `<SearchField />`
     - accepts `clearButtonAriaLabel` to name the clear button.
+- `<ContextOverlay />`
+    - re-exports `PopupKind` for its `popupKind` property, so it does not need to be imported from `@blueprintjs/core`.
 - `<Select />`
     - accepts `intent` for the default target, displayed like the intent states of `<TextField />`, including `edited` and `removed`.
     - accepts `tooltip` and `tooltipProps` for the default target. The tooltip content is also connected as accessible description. The tooltip is hidden while the list is open.
@@ -34,6 +36,10 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - `<StickyNoteNode />` does not modify its `data` property anymore
 - `linking` configuration of `<ReactFlow />`
     - `nodeTypes` can be used with React Flow v12, too
+- `<NodeTools />`
+    - `menuFunctionsCallback` is typed to return `void` instead of `any`, its return value was never used
+- `<Tooltip />`
+    - the placeholder target is only focusable like the target of the actual tooltip, i.e. not with `openOnTargetFocus={false}` or a click interaction, and it keeps the `tabIndex` of the target element; a brief hover over the placeholder does not swap it with the actual tooltip, regardless of the target; it is only swapped on focus if the actual tooltip opens on focus, so a focused element inside the target keeps the focus
 - React Flow handles
     - show the hover colors for valid and invalid connection targets with React Flow v12, too
 

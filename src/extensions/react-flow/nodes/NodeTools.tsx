@@ -1,11 +1,11 @@
 import React, { memo, useEffect, useState } from "react";
-import { PopoverInteractionKind as BlueprintPopoverInteractionKind, PopupKind } from "@blueprintjs/core";
+import { PopoverInteractionKind as BlueprintPopoverInteractionKind } from "@blueprintjs/core";
 
 import { ValidIconName } from "../../../components/Icon/canonicalIconNames";
 import IconButton from "../../../components/Icon/IconButton";
 import { CLASSPREFIX as eccgui } from "../../../configuration/constants";
 
-import ContextOverlay, { ContextOverlayProps } from "./../../../components/ContextOverlay/ContextOverlay";
+import ContextOverlay, { ContextOverlayProps, PopupKind } from "./../../../components/ContextOverlay/ContextOverlay";
 
 // Functions regarding the menu that can be called from the outside
 export interface NodeToolsMenuFunctions {
@@ -19,7 +19,7 @@ export interface NodeToolsProps extends Omit<ContextOverlayProps, "children"> {
     togglerText?: string;
     menuButtonDataTestId?: string;
     /** If defined this function will be called with the menu API object to be used externally. */
-    menuFunctionsCallback?: (menuFunctions: NodeToolsMenuFunctions) => any;
+    menuFunctionsCallback?: (menuFunctions: NodeToolsMenuFunctions) => void;
 }
 
 export const NodeTools = memo(
@@ -34,12 +34,11 @@ export const NodeTools = memo(
         const [isOpen, setIsOpen] = useState<boolean>(false);
 
         useEffect(() => {
-            menuFunctionsCallback &&
-                menuFunctionsCallback({
-                    closeMenu(): void {
-                        setIsOpen(false);
-                    },
-                });
+            menuFunctionsCallback?.({
+                closeMenu(): void {
+                    setIsOpen(false);
+                },
+            });
         }, [menuFunctionsCallback]);
 
         return (

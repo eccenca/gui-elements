@@ -93,8 +93,15 @@ export const Tooltip = ({
         (className ? " " + className : "") +
         (addIndicator === true ? " " + BlueprintClasses.TOOLTIP_INDICATOR : "");
 
+    // Whether the actual tooltip opens if its target gets the focus, see Blueprint's `Popover`.
+    const { openOnTargetFocus = true, interactionKind = "hover-target" } = otherTooltipProps;
+    const isContentEmpty = content == null || (typeof content === "string" && content.trim() === "");
+    const opensOnTargetFocus =
+        !isContentEmpty && openOnTargetFocus && (interactionKind === "hover" || interactionKind === "hover-target");
+
     React.useEffect(() => {
         if (placeholderRef.current !== null) {
+            const placeholderElement = placeholderRef.current as HTMLElement;
             const swap = (ev: MouseEvent | globalThis.FocusEvent) => {
                 if (swapDelay.current) {
                     clearTimeout(swapDelay.current);
@@ -106,36 +113,38 @@ export const Tooltip = ({
                     searchId.current = Date.now().toString(16) + Math.random().toString(16).slice(2);
                     setPlaceholder(false);
                 }, swapDelayTime);
-                if (placeholderRef.current !== null) {
-                    const eventType = ev.type === "focusin" ? "focusout" : "mouseleave";
-                    const innerFocusTarget = (placeholderRef.current as HTMLElement).querySelector("[tabindex='0']")
-                        ?.children[0];
-                    if (innerFocusTarget) {
-                        (innerFocusTarget as HTMLElement).addEventListener(eventType, () => {
-                            if (
-                                (eventType === "focusout" && eventMemory.current === "afterfocus") ||
-                                (eventType === "mouseleave" && eventMemory.current === "afterhover")
-                            ) {
-                                eventMemory.current = null;
-                            }
-                            clearTimeout(swapDelay.current as NodeJS.Timeout);
-                        });
-                    }
-                }
+                // The swap is cancelled if the cursor or the focus leaves the placeholder before the delay is over.
+                // The listener is set on the placeholder itself, so it works for targets that are not focusable, too.
+                const cancelEventType = ev.type === "focusin" ? "focusout" : "mouseleave";
+                placeholderElement.addEventListener(
+                    cancelEventType,
+                    () => {
+                        if (
+                            (cancelEventType === "focusout" && eventMemory.current === "afterfocus") ||
+                            (cancelEventType === "mouseleave" && eventMemory.current === "afterhover")
+                        ) {
+                            eventMemory.current = null;
+                        }
+                        clearTimeout(swapDelay.current as NodeJS.Timeout);
+                    },
+                    { once: true },
+                );
             };
-            (placeholderRef.current as HTMLElement).addEventListener("mouseenter", swap);
-            (placeholderRef.current as HTMLElement).addEventListener("focusin", swap);
+            placeholderElement.addEventListener("mouseenter", swap);
+            // The swap re-mounts the target, so the focus would be lost on a focused element inside it.
+            // It is only swapped on focus if the actual tooltip is opened by the focus, the target itself gets it then.
+            if (opensOnTargetFocus) {
+                placeholderElement.addEventListener("focusin", swap);
+            }
             return () => {
-                if (placeholderRef.current) {
-                    (placeholderRef.current as HTMLElement).removeEventListener("mouseenter", swap);
-                    (placeholderRef.current as HTMLElement).removeEventListener("focusin", swap);
-                }
+                placeholderElement.removeEventListener("mouseenter", swap);
+                placeholderElement.removeEventListener("focusin", swap);
             };
         }
         return () => {};
-    }, [!!placeholderRef.current]);
+    }, [!!placeholderRef.current, opensOnTargetFocus]);
 
-    const refocus = React.useCallback((node: any) => {
+    const refocus = React.useCallback((node: BlueprintTooltip | null) => {
         if (eventMemory.current && node) {
             // we do not have a `targetRef` here, so we need to workaround it
             // const target = node.targetRef.current.children[0];
@@ -169,6 +178,8 @@ export const Tooltip = ({
         if (!childTarget) {
             return null;
         }
+        // The target is only focusable like the target of the actual tooltip, see Blueprint's `Popover`.
+        const targetTabIndex = opensOnTargetFocus ? 0 : undefined;
         return React.createElement(
             PlaceholderElement,
             {
@@ -180,7 +191,7 @@ export const Tooltip = ({
                 ...childTarget.props,
                 className:
                     childTarget.props.className ?? "" + (otherTooltipProps.fill ? ` ${BlueprintClasses.FILL}` : ""),
-                tabIndex: 0,
+                tabIndex: childTarget.props.tabIndex ?? targetTabIndex,
             }),
         );
     };

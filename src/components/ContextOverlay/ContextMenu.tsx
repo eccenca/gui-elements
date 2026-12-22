@@ -1,5 +1,4 @@
 import React, { ReactElement } from "react";
-import { PopupKind } from "@blueprintjs/core";
 
 import { CLASSPREFIX as eccgui } from "../../configuration/constants";
 import { ValidIconName } from "../Icon/canonicalIconNames";
@@ -7,7 +6,7 @@ import { IconButton, IconButtonProps } from "../Icon/IconButton";
 import { TestableComponent } from "../interfaces";
 import Menu, { MenuProps } from "../Menu/Menu";
 
-import ContextOverlay, { ContextOverlayProps } from "./ContextOverlay";
+import ContextOverlay, { ContextOverlayProps, PopupKind } from "./ContextOverlay";
 
 export interface ContextMenuProps extends TestableComponent {
     /**
