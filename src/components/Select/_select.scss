@@ -1,3 +1,5 @@
+@use "sass:list";
+@use "sass:map";
 @import "~@blueprintjs/select/src/components/select/select";
 
 .#{$ns}-select-popover {
@@ -20,5 +22,105 @@
 
     .#{$eccgui}-button {
         max-width: 100%;
+    }
+}
+
+// Intent states of the default target, displayed like the intent states of `TextField`
+$eccgui-map-select-target-intents: (
+    "primary": (
+        "identity",
+        "brand",
+    ),
+    "success": (
+        "semantic",
+        "success",
+    ),
+    "warning": (
+        "semantic",
+        "warning",
+    ),
+    "danger": (
+        "semantic",
+        "danger",
+    ),
+    "accent": (
+        "identity",
+        "accent",
+    ),
+);
+
+// Border colors of all intent states, they are dimmed for a disabled target
+$eccgui-map-select-target-intent-borders: (
+    "info": $eccgui-color-info-text,
+    "neutral": $eccgui-color-workspace-text,
+    "edited": $eccgui-color-info-text,
+    "removed": $eccgui-color-danger-text,
+);
+
+@each $each-intent, $each-color in $eccgui-map-select-target-intents {
+    $eccgui-map-select-target-intent-borders: map.merge(
+        $eccgui-map-select-target-intent-borders,
+        (
+            $each-intent: eccgui-color-var(list.nth($each-color, 1), list.nth($each-color, 2), "900"),
+        )
+    );
+}
+
+.#{$eccgui}-select__target.#{$ns}-button.#{$ns}-outlined {
+    @each $each-intent, $each-color in $eccgui-map-select-target-intent-borders {
+        &.#{$eccgui}-intent--#{$each-intent} {
+            border-color: $each-color;
+
+            &:disabled,
+            &.#{$ns}-disabled {
+                border-color: eccgui-color-rgba($each-color, $eccgui-opacity-disabled);
+            }
+        }
+    }
+
+    &.#{$eccgui}-intent--removed .#{$ns}-button-text {
+        text-decoration: line-through eccgui-color-rgba($eccgui-color-danger-text, $eccgui-opacity-disabled) 2px;
+    }
+
+    // Background, its hover and active states, flash animation and colored text are only used for an enabled target.
+    // A disabled target keeps the default look of a disabled button, only the border shows the intent dimmed.
+    &:not(:disabled):not(.#{$ns}-disabled) {
+        &[class*="#{$eccgui}-intent--"] {
+            animation-duration: 1s;
+            animation-delay: 0.5s;
+        }
+
+        @each $each-intent, $each-color in $eccgui-map-select-target-intents {
+            $group: list.nth($each-color, 1);
+            $tint: list.nth($each-color, 2);
+
+            &.#{$eccgui}-intent--#{$each-intent} {
+                --#{$eccgui}-a11y-outline-color: #{eccgui-color-var($group, $tint, "900")};
+
+                background-color: eccgui-color-var($group, $tint, "100");
+                animation-name: intent-state-flash-#{$each-intent};
+
+                &:hover {
+                    background-color: eccgui-color-var($group, $tint, "200");
+                }
+
+                &:active,
+                &.#{$ns}-active {
+                    background-color: eccgui-color-var($group, $tint, "300");
+                }
+            }
+        }
+
+        &.#{$eccgui}-intent--info {
+            --#{$eccgui}-a11y-outline-color: #{$eccgui-color-info-text};
+        }
+
+        &.#{$eccgui}-intent--edited .#{$ns}-button-text {
+            color: $eccgui-color-info-text;
+        }
+
+        &.#{$eccgui}-intent--removed .#{$ns}-button-text {
+            text-decoration-color: $eccgui-color-danger-text;
+        }
     }
 }

@@ -8,6 +8,7 @@ import { Button, ButtonProps } from "../Button/Button";
 import { ContextOverlayProps } from "../ContextOverlay";
 import Icon from "../Icon/Icon";
 import { TestableComponent } from "../interfaces";
+import type { TextFieldProps } from "../TextField/TextField";
 import OverflowText from "../Typography/OverflowText";
 
 export interface SelectProps<T>
@@ -38,6 +39,12 @@ export interface SelectProps<T>
      * This is displayed if the select target is not controlled directly via `children` elements.
      */
     placeholder?: string;
+    /**
+     * Intent state of the default select target, displayed like the intent state of a `TextField`.
+     * Use `edited` and `removed` to visualize changed and removed values.
+     * This is only applied if the select target is not controlled directly via `children` elements.
+     */
+    intent?: TextFieldProps["intent"];
     /**
      * Props to spread to `ContextOverlay` that is used to display the dropdown.
      */
@@ -91,6 +98,7 @@ export function Select<T>({
     children,
     text,
     placeholder = "Select item ...",
+    intent,
     icon,
     rightIcon,
     onClearanceHandler,
@@ -284,6 +292,9 @@ export function Select<T>({
     );
     const defaultText = <OverflowText>{text || placeholder}</OverflowText>;
     const textClassName = text ? "" : BlueprintClasses.TEXT_MUTED;
+    const targetClassName = classNames(`${eccgui}-select__target`, {
+        [`${eccgui}-intent--${intent}`]: intent,
+    });
     const togglerTestIds = {
         "data-test-id": dataTestId ? dataTestId + "_toggler" : undefined,
         "data-testid": dataTestid ? dataTestid + "_toggler" : undefined,
@@ -309,6 +320,7 @@ export function Select<T>({
             icon={icon}
             rightIcon={defaultRightIcon}
             textClassName={textClassName}
+            className={targetClassName}
             {...togglerTestIds}
         />
     ) : (
@@ -317,6 +329,7 @@ export function Select<T>({
         <span
             className={classNames(
                 `${eccgui}-button`,
+                targetClassName,
                 BlueprintClasses.BUTTON,
                 BlueprintClasses.OUTLINED,
                 BlueprintClasses.ALIGN_LEFT,

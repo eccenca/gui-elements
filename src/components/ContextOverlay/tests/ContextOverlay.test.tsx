@@ -1,12 +1,13 @@
 import React from "react";
-import { PopoverInteractionKind, PopupKind } from "@blueprintjs/core";
+import { PopoverInteractionKind } from "@blueprintjs/core";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { omit } from "lodash";
 
 import "@testing-library/jest-dom";
 
 import { CLASSPREFIX as eccgui } from "../../../configuration/constants";
 
-import ContextOverlay from "./../ContextOverlay";
+import ContextOverlay, { PopupKind } from "./../ContextOverlay";
 import { Default as ContextOverlayStory } from "./../ContextOverlay.stories";
 
 const overlayWrapper = `${eccgui}-contextoverlay`;
@@ -73,7 +74,7 @@ describe("ContextOverlay", () => {
         render(
             <ContextOverlay
                 content={<p>Attached information</p>}
-                renderTarget={({ isOpen, ...targetProps }) => <button {...targetProps}>Show information</button>}
+                renderTarget={(targetProps) => <button {...omit(targetProps, "isOpen")}>Show information</button>}
             />,
         );
         expect(screen.getByRole("button", { name: "Show information" })).toHaveAttribute("aria-haspopup", "false");

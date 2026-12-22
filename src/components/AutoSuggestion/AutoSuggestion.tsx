@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useEffect, useMemo, useState } from "react";
-import { Classes as BlueprintClassNames, PopupKind } from "@blueprintjs/core";
+import { Classes as BlueprintClassNames } from "@blueprintjs/core";
 import { StateEffect, StateField } from "@codemirror/state";
 import { Decoration, DecorationSet, EditorView, Rect } from "@codemirror/view";
 import { debounce } from "lodash";
@@ -8,7 +8,7 @@ import { debounce } from "lodash";
 import { IntentTypes } from "../../common/Intent";
 import { CLASSPREFIX as eccgui } from "../../configuration/constants";
 import { SupportedCodeEditorModes } from "../../extensions/codemirror/hooks/useCodemirrorModeExtension.hooks";
-import { ContextOverlay } from "../ContextOverlay/ContextOverlay";
+import { ContextOverlay, PopupKind } from "../ContextOverlay/ContextOverlay";
 import { FieldItem } from "../Form/FieldItem";
 import { IconButton } from "../Icon/IconButton";
 import { Spinner } from "../Spinner/Spinner";
