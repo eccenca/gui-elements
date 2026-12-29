@@ -39,6 +39,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
     - the placeholder target is only focusable like the target of the actual tooltip, i.e. not with `openOnTargetFocus={false}` or a click interaction, and it keeps the `tabIndex` of the target element; a brief hover over the placeholder does not swap it with the actual tooltip, regardless of the target; it is only swapped on focus if the actual tooltip opens on focus, so a focused element inside the target keeps the focus
 - React Flow handles
     - show the hover colors for valid and invalid connection targets with React Flow v12, too
+- `<NodeContent />`
+    - handles are updated when only their `id` changes, e.g. after reordering them
 
 ## [26.3.0] - 2026-12-04
 

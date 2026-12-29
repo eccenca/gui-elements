@@ -1,8 +1,10 @@
 import React from "react";
 import { render, screen } from "@testing-library/react";
-import { ReactFlowProvider } from "@xyflow/react";
+import { Position, ReactFlowProvider } from "@xyflow/react";
 
 import "@testing-library/jest-dom";
+
+import { HandleDefaultProps } from "../handles/HandleDefault";
 
 import { NodeContent } from "./NodeContent";
 
@@ -41,4 +43,39 @@ describe("NodeContent vertical sizing", () => {
             }
         },
     );
+});
+
+describe("NodeContent handles", () => {
+    const nodeWithInputHandles = (handleIds: string[]) => (
+        <ReactFlowProvider>
+            <NodeContent
+                flowVersion="v12"
+                label="Node"
+                size="medium"
+                minimalShape="none"
+                handles={handleIds.map((id): HandleDefaultProps => ({
+                    id,
+                    type: "target",
+                    position: Position.Left,
+                    category: "flexible",
+                }))}
+            />
+        </ReactFlowProvider>
+    );
+    const renderedHandleIds = (container: HTMLElement) =>
+        Array.from(container.querySelectorAll(".react-flow__handle")).map((handle) =>
+            handle.getAttribute("data-handleid"),
+        );
+
+    it.each([
+        { change: "the number of handles changes", before: ["0", "1", "2"], after: ["0", "3", "1", "4"] },
+        { change: "the number of handles stays the same", before: ["0", "1", "2"], after: ["1", "2", "3"] },
+    ])("updates the handle IDs when $change", ({ before, after }) => {
+        const { container, rerender } = render(nodeWithInputHandles(before));
+        expect(renderedHandleIds(container)).toEqual(before);
+
+        rerender(nodeWithInputHandles(after));
+
+        expect(renderedHandleIds(container)).toEqual(after);
+    });
 });
