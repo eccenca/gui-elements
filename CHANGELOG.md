@@ -31,6 +31,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
     - `nodeTypes` can be used with React Flow v12, too
 - React Flow handles
     - show the hover colors for valid and invalid connection targets with React Flow v12, too
+- `<NodeContent />`
+    - handles are updated when only their `id` changes, e.g. after reordering them
 
 ## [26.3.0] - 2026-12-04
 

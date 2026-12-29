@@ -285,7 +285,8 @@ const MemoHandler = React.memo(
             compareStyleDirection(prev.style, next.style, prev.posdirection) &&
             prev.isConnectable === next.isConnectable &&
             prev.intent === next.intent &&
-            prev.category === next.category
+            prev.category === next.category &&
+            prev.id === next.id
         );
     },
 );
