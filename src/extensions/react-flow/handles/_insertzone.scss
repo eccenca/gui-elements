@@ -1,0 +1,105 @@
+$eccgui-size-flow-insertzone: $eccgui-size-flow-handle * 1.4;
+$eccgui-size-flow-insertzone-button: $eccgui-size-flow-handle * 0.9;
+$eccgui-color-flow-insertzone-target: $eccgui-color-success-text;
+
+.#{$eccgui}-graphviz__insertzone {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: $eccgui-size-flow-handle * 0.5;
+    z-index: 1;
+    width: $eccgui-size-flow-insertzone;
+    color: $reactflow-node-border-color;
+
+    &::before {
+        position: absolute;
+        inset: $reactflow-node-border-width 0;
+        content: " ";
+        background-color: eccgui-color-rgba($card-background-color, 0.92);
+        border-right: 1px solid $eccgui-color-separation-divider;
+        box-shadow: 1px 0 3px eccgui-color-rgba($eccgui-color-workspace-text, 0.25);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        animation: #{$eccgui}-graphviz-insertzone-appear 0.15s ease-out;
+    }
+}
+
+@keyframes #{$eccgui}-graphviz-insertzone-appear {
+    from {
+        opacity: 0;
+    }
+}
+
+.#{$eccgui}-graphviz__insertzone__position {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    transform: translateY(-50%);
+
+    &::before,
+    &::after {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        box-sizing: border-box;
+        width: $eccgui-size-flow-insertzone-button;
+        height: $eccgui-size-flow-insertzone-button;
+        content: " ";
+        border-radius: 100%;
+        transform: translate(-50%, -50%);
+    }
+
+    &::before {
+        border: 1px solid currentcolor;
+    }
+
+    &::after {
+        background:
+            linear-gradient(currentcolor, currentcolor) center / 55% 1px no-repeat,
+            linear-gradient(currentcolor, currentcolor) center / 1px 55% no-repeat;
+    }
+
+    .#{$eccgui}-graphviz__insertzone--hovered &:not(.#{$eccgui}-graphviz__insertzone__position--hovered) {
+        opacity: $eccgui-opacity-disabled;
+    }
+}
+
+.#{$eccgui}-graphviz__insertzone__position--hovered {
+    color: $card-background-color;
+
+    &::before {
+        background-color: $eccgui-color-flow-insertzone-target;
+        border-color: $eccgui-color-flow-insertzone-target;
+        transform: translate(-50%, -50%) scale(1.25);
+    }
+}
+
+// the halos would cover the preview handle
+.react-flow__node:hover .#{$eccgui}-graphviz__insertzone--hovered ~ div.react-flow__handle.connectable::before {
+    display: none;
+}
+
+.react-flow__node div.react-flow__handle[data-insert-preview] {
+    z-index: 3;
+    color: $eccgui-color-flow-insertzone-target;
+
+    // browsers draw only 2 or 3 uneven dashes for a dashed border of this size
+    background:
+        radial-gradient(closest-side, $card-background-color calc(100% - 2px), transparent calc(100% - 1.5px))
+            border-box,
+        repeating-conic-gradient(currentcolor 0deg 36deg, $card-background-color 36deg 60deg) border-box;
+    border-color: transparent;
+
+    // Covers the hovered insert button, so that React Flow finds the preview handle instead of the nearest one.
+    // It only needs to be high enough because the preview handle is removed when the insert button is left.
+    &::after {
+        position: absolute;
+        top: 50%;
+        left: 100%;
+        width: $eccgui-size-flow-insertzone;
+        height: $eccgui-size-flow-handle * 100;
+        content: " ";
+        transform: translateY(-50%);
+    }
+}

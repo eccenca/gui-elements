@@ -6,6 +6,8 @@ export * from "./nodes/nodeUtils";
 export * from "./handles/HandleDefault";
 export * from "./handles/HandleContent";
 export * from "./handles/HandleTools";
+export * from "./handles/HandleInsertZone";
+export * from "./handles/handleInsertion";
 export * from "./edges/EdgeBezier";
 export * from "./edges/EdgeDefault";
 export * from "./edges/EdgeDefaultV12";

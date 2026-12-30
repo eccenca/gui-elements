@@ -1,6 +1,6 @@
 import React from "react";
 import { OverlaysProvider } from "@blueprintjs/core";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 
 import "@testing-library/jest-dom";
 
@@ -37,7 +37,7 @@ jest.mock("../../versionsupport", () => ({
 }));
 
 describe("HandleDefault", () => {
-    it("shows the extended tooltip on handle hover", async () => {
+    const renderHandleWithTooltip = () =>
         render(
             <OverlaysProvider>
                 <HandleDefault
@@ -54,8 +54,22 @@ describe("HandleDefault", () => {
             </OverlaysProvider>,
         );
 
+    it("shows the extended tooltip on handle hover", async () => {
+        renderHandleWithTooltip();
+
         fireEvent.mouseEnter(screen.getByTestId("handle"));
 
         expect(await screen.findByText("This is another Tooltip")).toBeVisible();
+    });
+
+    it("does not show the extended tooltip while something is dragged over the handle", () => {
+        jest.useFakeTimers();
+        renderHandleWithTooltip();
+
+        fireEvent.mouseEnter(screen.getByTestId("handle"), { buttons: 1 });
+        act(() => void jest.advanceTimersByTime(1000));
+
+        expect(screen.queryByText("This is another Tooltip")).not.toBeInTheDocument();
+        jest.useRealTimers();
     });
 });

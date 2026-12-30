@@ -5,7 +5,8 @@
 }
 
 @mixin handlecoloring($type) {
-    .react-flow__handle {
+    .react-flow__handle,
+    .#{$eccgui}-graphviz__insertzone {
         color: var(--#{$eccgui}-#{$type}-node);
     }
 }

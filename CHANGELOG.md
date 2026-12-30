@@ -12,9 +12,16 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
     - forwards action `aria-label` and `aria-pressed` to its buttons.
 - `<SearchField />`
     - accepts `clearButtonAriaLabel` to name the clear button.
+- `<HandleInsertZone />`, `useHandleInsertion` and `HandleInsertionContext`
+    - display buttons between the left handles of a React Flow v12 node while a connection is dragged, to insert the connection at this position
+    - see the "Handle Insert Zone" story for the usage
 
 ### Changes
 
+- `<EdgeNew />`
+    - the dragged connection line ends in front of a connected handle, so the arrow head does not cover it anymore
+- React Flow handles
+    - do not display their tooltip and the marker for handle tools while a connection is dragged
 - `<Icon />`
     - the canonical icons are imported from `@carbon/icons-react` instead of `@carbon/react/icons`, so bundlers of the ESM build include only the used icons
 

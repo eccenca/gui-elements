@@ -12,6 +12,8 @@ import Icon from "../../../components/Icon/Icon";
 import OverflowText from "../../../components/Typography/OverflowText";
 import { CLASSPREFIX as eccgui } from "../../../configuration/constants";
 import { HandleDefault, HandleDefaultProps } from "../handles/HandleDefault";
+import { useHandleInsertZone } from "../handles/handleInsertion";
+import { HandleInsertZone } from "../handles/HandleInsertZone";
 import { ReacFlowVersionSupportProps, ReactFlowVersions, useReactFlowVersion } from "../versionsupport";
 
 import { NodeContentExtensionProps } from "./NodeContentExtension";
@@ -380,6 +382,7 @@ export function NodeContent<CONTENT_PROPS = React.HTMLAttributes<HTMLElement>>({
         }
     const [adjustedContentProps, setAdjustedContentProps] = React.useState<Partial<CONTENT_PROPS>>({});
     const nodeContentRef = React.useRef<any>(undefined);
+    const insertZone = useHandleInsertZone();
 
     const handleStack: Record<string, HandleDefaultProps[]> = {
         [Position.Top]: [],
@@ -667,6 +670,14 @@ export function NodeContent<CONTENT_PROPS = React.HTMLAttributes<HTMLElement>>({
                 {contentExtension}
                 {footerContent && <footer className={`${eccgui}-graphviz__node__footer`}>{footerContent}</footer>}
             </section>
+            {!!insertZone && (minimalShape === "none" || selected) && (
+                <HandleInsertZone
+                    positions={insertZone.positions}
+                    hoveredPosition={insertZone.hoveredPosition}
+                    handleCount={handleStack[Position.Left].length}
+                    color={style?.borderColor}
+                />
+            )}
             {!!handles && (
                 <>
                     {addHandles(

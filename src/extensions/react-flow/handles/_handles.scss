@@ -70,6 +70,11 @@ div.react-flow__handle {
             .react-flow__node:hover & {
                 display: block;
             }
+
+            // handle tools cannot be opened while a connection is dragged
+            .react-flow:has(.react-flow__connection) .react-flow__node:hover & {
+                display: none;
+            }
         }
     }
 
