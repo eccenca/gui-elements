@@ -8,6 +8,7 @@ import { useStoreApi } from "@xyflow/react";
  * React Flow measures the position of the canvas only once, when the drag operation starts (still the case in v13.1).
  * If the canvas is moved afterwards, then the connection line and the search for the nearest handle are off by that distance.
  * There is no option to update the position, so React Flow gets a `DOMRect` that is updated here.
+ * This can be removed when https://github.com/xyflow/xyflow/issues/6272 is fixed.
  */
 export const ConnectionScrollSync = () => {
     const reactFlowStore = useStoreApi();
