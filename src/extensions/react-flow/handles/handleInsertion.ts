@@ -117,6 +117,7 @@ export interface UseHandleInsertionProps {
  * Manages the insert zone of nodes during a drag operation.
  * It must be used below a `ReactFlowProvider` and supports only React Flow v12.
  * Provide the returned `store` by a `HandleInsertionContext.Provider` around the `ReactFlow` container.
+ * Use `ReactFlowExtended` as container, otherwise the hovered position is not found after the page was scrolled during the drag operation.
  */
 export const useHandleInsertion = ({ getInsertPositions, hideDelay = DEFAULT_HIDE_DELAY }: UseHandleInsertionProps) => {
     const reactFlowStore = useStoreApi();

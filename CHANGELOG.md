@@ -34,6 +34,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 - `<IconButton />` uses `text` as its default accessible name. Explicit ARIA labels take precedence.
 - `<StickyNoteNode />` does not modify its `data` property anymore
+- `<ReactFlowExtended />`
+    - with React Flow v12, a dragged connection stays at the mouse pointer when the page is scrolled
 - `linking` configuration of `<ReactFlow />`
     - `nodeTypes` can be used with React Flow v12, too
 - React Flow handles

@@ -11,6 +11,7 @@ import {
 import { CLASSPREFIX as eccgui } from "../../../configuration/constants";
 
 import { EdgeNew } from "./../../../extensions/react-flow/edges/EdgeNew";
+import { ConnectionScrollSync } from "./../extensions/ConnectionScrollSync";
 
 export type ReactFlowV12ContainerProps = ReactFlowV12Props;
 
@@ -51,6 +52,7 @@ export const ReactFlowV12Container = React.forwardRef<HTMLDivElement, ReactFlowV
                 {...missingEdgesChangeCallback}
             >
                 {children}
+                <ConnectionScrollSync />
             </ReactFlowV12>
         );
     },
