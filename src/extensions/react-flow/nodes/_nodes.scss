@@ -281,7 +281,6 @@
 
 .#{$eccgui}-graphviz__node__resizer {
     min-width: 2.5 * $reactflow-node-basesize;
-    min-height: 2.5 * $reactflow-node-basesize;
 
     .selected &,
     &:hover {
@@ -289,6 +288,11 @@
             display: block;
         }
     }
+}
+
+// otherwise it would be higher than the displayed node if the node has only little content
+.#{$eccgui}-graphviz__node__resizer--bottom {
+    min-height: 2.5 * $reactflow-node-basesize;
 }
 
 // Node border overwrites

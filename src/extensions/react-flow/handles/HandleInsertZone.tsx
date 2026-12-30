@@ -10,15 +10,13 @@ import { HANDLE_INSERT_PREVIEW_ID, HandleInsertZoneState } from "./handleInserti
 export interface HandleInsertZoneProps extends Pick<HandleInsertZoneState, "positions" | "hoveredPosition"> {
     /** Number of handles that are displayed on the left side of the node. */
     handleCount: number;
-    /** Color of the insert buttons, by default they use the border color of the node. */
-    color?: string;
 }
 
 /**
  * Displays buttons between the left handles of a node, to insert a dragged connection there.
  * It is rendered by `NodeContent`. Use `useHandleInsertion` to control it.
  */
-export const HandleInsertZone = ({ positions, hoveredPosition, handleCount, color }: HandleInsertZoneProps) => {
+export const HandleInsertZone = ({ positions, hoveredPosition, handleCount }: HandleInsertZoneProps) => {
     const isHovered = hoveredPosition !== undefined;
     const handleSpacing = 100 / (handleCount + 1);
     const positionTop = (position: number) => `${handleSpacing * (position + 0.5)}%`;
@@ -29,7 +27,6 @@ export const HandleInsertZone = ({ positions, hoveredPosition, handleCount, colo
                 className={
                     `${eccgui}-graphviz__insertzone` + (isHovered ? ` ${eccgui}-graphviz__insertzone--hovered` : "")
                 }
-                style={{ color }}
                 aria-hidden="true"
             >
                 {positions.map((position) => (

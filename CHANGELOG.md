@@ -22,6 +22,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
     - the dragged connection line ends in front of a connected handle, so the arrow head does not cover it anymore
 - React Flow handles
     - do not display their tooltip and the marker for handle tools while a connection is dragged
+    - use the attribute `data-connection-validity` (`valid` or `invalid`) to color handles as valid or invalid connection targets. The classes `valid-handle` and `invalid-handle` still work, but React Flow removes them while a connection is dragged.
 - `<Icon />`
     - the canonical icons are imported from `@carbon/icons-react` instead of `@carbon/react/icons`, so bundlers of the ESM build include only the used icons
 
@@ -42,6 +43,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
     - show the hover colors for valid and invalid connection targets with React Flow v12, too
 - `<NodeContent />`
     - handles are updated when only their `id` changes, e.g. after reordering them
+    - handles are distributed over the visible height of small nodes that can only be resized horizontally
 
 ## [26.3.0] - 2026-12-04
 

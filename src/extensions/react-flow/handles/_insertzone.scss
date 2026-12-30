@@ -9,11 +9,12 @@ $eccgui-color-flow-insertzone-target: $eccgui-color-success-text;
     left: $eccgui-size-flow-handle * 0.5;
     z-index: 1;
     width: $eccgui-size-flow-insertzone;
-    color: $reactflow-node-border-color;
+    color: $eccgui-color-workspace-text; // not the node color, it could look like a validation color
 
     &::before {
         position: absolute;
         inset: $reactflow-node-border-width 0;
+        left: $reactflow-node-border-width - $eccgui-size-flow-handle * 0.5; // starts at the node border
         content: " ";
         background-color: eccgui-color-rgba($card-background-color, 0.92);
         border-right: 1px solid $eccgui-color-separation-divider;

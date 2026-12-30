@@ -675,7 +675,6 @@ export function NodeContent<CONTENT_PROPS = React.HTMLAttributes<HTMLElement>>({
                     positions={insertZone.positions}
                     hoveredPosition={insertZone.hoveredPosition}
                     handleCount={handleStack[Position.Left].length}
-                    color={style?.borderColor}
                 />
             )}
             {!!handles && (
